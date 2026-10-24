@@ -12,7 +12,7 @@ const AdminDashboard = lazy(() => import("@/app/components/AdminDashboard"));
 // Override it via VITE_ADMIN_SLUG in .env.local.
 const ADMIN_SLUG = import.meta.env.VITE_ADMIN_SLUG || "admin-8f3k9x2p";
 
-type Section = "about" | "publications" | "news" | "vitae" | "publication-detail" | "contact";
+type Section = "about" | "publications" | "news" | "vitae" | "publication-detail" | "presentation-detail" | "contact";
 
 const NAV_LINKS: { id: Section; label: string }[] = [
   { id: "about", label: "about" },
@@ -22,6 +22,41 @@ const NAV_LINKS: { id: Section; label: string }[] = [
   { id: "contact", label: "contact" },
 ];
 
+// Slides/posters live in `public/presentations/` and are linked as `/presentations/<file>.pdf`.
+type Presentation = {
+  date: string;
+  kind: "Oral" | "Poster";
+  venue: string;        // e.g. "ISMB 2026"
+  session?: string;     // e.g. "Top Conference Session"
+  note?: string;        // e.g. "~8% selection"
+  location: string;     // city
+  award: string | null; // badge text, or null
+  pdf?: string;         // "/presentations/<file>.pdf" (slides or poster)
+  // Fields below feed the presentation detail page.
+  fullName?: string;    // conference full name
+  url?: string;         // conference website
+  about?: string;       // 1–3 sentences about the venue / what happened there
+  title?: string;       // title of the presented work (defaults to the DiSPA paper title)
+  paper?: { label: string; href: string }; // accompanying paper, if any
+};
+
+// One-line summary used in the publication detail page and award box.
+function presentationLine(p: Presentation): string {
+  const where = [p.venue, p.session].filter(Boolean).join(" ") + (p.note ? ` (${p.note})` : "");
+  return `${p.kind}, ${where}, ${p.location}.`;
+}
+
+function presentationPdfLabel(p: Presentation): string {
+  return p.kind === "Poster" ? "Poster (PDF)" : "Slides (PDF)";
+}
+
+// Badge color per award kind: Highlight-track selections are blue, everything else (awards) amber.
+function awardBadgeClass(award: string): string {
+  return award.includes("Highlight")
+    ? "bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-400"
+    : "bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400";
+}
+
 const PUBLICATIONS = [
   {
     type: "paper",
@@ -30,14 +65,55 @@ const PUBLICATIONS = [
     title: "DiSPA: Differential Substructure-Pathway Attention for Drug Response Prediction",
     venue: "Bioinformatics, Vol. 42, Issue Supplement_1, July 2026, btag272 (ISMB 2026 Proceedings)",
     doi: "https://doi.org/10.1093/bioinformatics/btag272",
-    award: "BEST PAPER AWARD",
-    awardDetail: "Accepted in ISMB 2026 Proceedings Track (Acceptance rate: 16%)",
     presentations: [
-      { date: "Jun 24, 2026", text: "Invited Talk, Top Conference Session, KCC 2026, Korea.", award: null },
-      { date: "Feb 06, 2026", text: "Poster Presentation, KOGO 2026, Korea.", award: "🎉 Excellence Award" },
-      { date: "Jul 04, 2025", text: "Poster Presentation, KCC 2025, Korea.", award: "🎉 Excellence Award" },
-      { date: "Apr 26, 2025", text: "Poster Presentation, RECOMB 2025, Korea.", award: null },
-    ]
+      {
+        date: "Nov 18, 2026", kind: "Oral", venue: "BIOINFO/GIW ISCB-Asia 2026", note: "~8% selection", location: "Seoul", award: "⭐ Highlight Track",
+        fullName: "BIOINFO 2026 / GIW / ISCB-Asia Joint Conference",
+        about: "Joint meeting of the Korean Society for Bioinformatics (BIOINFO), the International Conference on Genome Informatics (GIW), and ISCB-Asia. DiSPA was selected for the Highlight Track (~8% selection rate) and presented as an oral talk.",
+      },
+      {
+        date: "Jul 15, 2026", kind: "Oral", venue: "ISMB 2026", session: "Bioinformatics Proceedings Track", note: "~16% acceptance", location: "Washington, D.C.", award: null, pdf: "/presentations/ismb2026-slides.pdf",
+        fullName: "Intelligent Systems for Molecular Biology 2026",
+        url: "https://www.iscb.org/ismb2026/home",
+        about: "The flagship annual conference of the International Society for Computational Biology (ISCB). DiSPA was accepted to the Bioinformatics Proceedings Track (~16% acceptance rate), published in Bioinformatics, and presented as an oral talk.",
+        paper: { label: "Paper (Bioinformatics)", href: "https://doi.org/10.1093/bioinformatics/btag272" },
+      },
+      {
+        date: "Jun 24, 2026", kind: "Oral", venue: "KCC 2026", session: "Top Conference Session", location: "Jeju", award: null, pdf: "/presentations/kcc2026-slides.pdf",
+        fullName: "Korea Computer Congress 2026",
+        url: "https://www.kiise.or.kr/conference/kcc/2026/",
+        about: "The annual conference of the Korean Institute of Information Scientists and Engineers (KIISE). DiSPA was presented in the Top Conference Session, which showcases work published at top-tier international venues.",
+      },
+      {
+        date: "Feb 06, 2026", kind: "Poster", venue: "KOGO 2026", location: "Hongcheon", award: "🎉 Excellence Award", pdf: "/presentations/kogo2026-poster.pdf",
+        fullName: "The 22nd KOGO Winter Symposium",
+        url: "https://www.kogo.or.kr/html/",
+        about: "Winter symposium of the Korean Genome Organization (KOGO). The DiSPA poster received the Excellence Award for poster presentation.",
+      },
+      {
+        date: "Jul 04, 2025", kind: "Poster", venue: "KCC 2025", location: "Jeju", award: "🎉 Excellence Award", pdf: "/presentations/kcc2025-poster.pdf",
+        fullName: "Korea Computer Congress 2025",
+        url: "https://www.kiise.or.kr/conference/kcc/2025/",
+        title: "A Pathway-Aware Bidirectional Cross Attention Framework for Drug Response Prediction",
+        about: "The annual conference of KIISE. An early version of this work was published in the KCC 2025 proceedings (Han†, Lee†, Lee, Lim; † equal contribution) and presented as a poster, which received the Excellence Award in the undergraduate division.",
+        paper: { label: "Paper (PDF)", href: "/presentations/kcc2025-paper.pdf" },
+      },
+      {
+        date: "Apr 26, 2025", kind: "Poster", venue: "RECOMB 2025", location: "Seoul", award: null, pdf: "/presentations/recomb2025-poster.pdf",
+        fullName: "The 29th International Conference on Research in Computational Molecular Biology",
+        url: "https://recomb.org/recomb2025/",
+        about: "RECOMB is a leading international conference in computational biology. The first poster presentation of this work.",
+      },
+    ] as Presentation[],
+  },
+  {
+    type: "paper",
+    year: "2025",
+    authors: "Han Y.†, Lee S.†, Lee S., Lim S.",
+    title: "A Pathway-Aware Bidirectional Cross Attention Framework for Drug Response Prediction",
+    venue: "Proceedings of the Korea Computer Congress (KCC), pp. 2347–2349, 2025 · † Equal contribution",
+    pdf: "/presentations/kcc2025-paper.pdf",
+    link: "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12318842",
   },
   {
     type: "patent",
@@ -65,8 +141,13 @@ const NEWS: NewsItem[] = [
     link: { label: "ISMB 2026", href: "https://www.iscb.org/ismb2026/home" },
   },
   {
+    date: "Jul 2026",
+    text: "🎉 Awarded an ISCB Fellowship from the International Society for Computational Biology.",
+    link: { label: "ISCB", href: "https://www.iscb.org/" },
+  },
+  {
     date: "Jun 24, 2026",
-    text: "💬 Presented our research at KCC 2026 as an invited paper in Jeju, Korea.",
+    text: "💬 Presented DiSPA at KCC 2026 as an oral presentation (Top Conference Session) in Jeju, Korea.",
     link: { label: "KCC 2026", href: "https://www.kiise.or.kr/conference/kcc/2026/" },
   },
   {
@@ -198,12 +279,6 @@ function AboutSection() {
 }
 
 function PublicationsSection({ onPublicationClick }: { onPublicationClick?: (pub: typeof PUBLICATIONS[0]) => void }) {
-  const [showAwardDetail, setShowAwardDetail] = useState<{ [key: number]: boolean }>({});
-
-  const toggleAwardDetail = (index: number) => {
-    setShowAwardDetail(prev => ({ ...prev, [index]: !prev[index] }));
-  };
-
   return (
     <div className="space-y-8">
       <div className="space-y-6">
@@ -215,7 +290,7 @@ function PublicationsSection({ onPublicationClick }: { onPublicationClick?: (pub
                 <p className="text-sm font-sans text-muted-foreground">
                   {pub.authors.split(', ').map((author, idx, arr) => (
                     <span key={idx}>
-                      {author === "Han Y." ? (
+                      {author.startsWith("Han Y.") ? (
                         <span className="font-bold underline underline-offset-2">{author}</span>
                       ) : author}
                       {idx < arr.length - 1 ? ', ' : ''}
@@ -228,7 +303,7 @@ function PublicationsSection({ onPublicationClick }: { onPublicationClick?: (pub
                   </span>
                 )}
               </div>
-              {(i === 0 || i === 1 || i === 2) && onPublicationClick ? (
+              {(pub.title.startsWith("DiSPA") || pub.type === "patent") && onPublicationClick ? (
                 <button
                   onClick={() => onPublicationClick(pub)}
                   className="font-garamond text-lg text-foreground hover:text-primary transition-colors leading-snug text-left"
@@ -242,14 +317,6 @@ function PublicationsSection({ onPublicationClick }: { onPublicationClick?: (pub
               )}
               <p className="mt-1 text-xs font-mono text-muted-foreground italic">{pub.venue}</p>
               <div className="flex items-center gap-2 mt-3">
-                {pub.award && (
-                  <button
-                    onClick={() => toggleAwardDetail(i)}
-                    className="px-2 py-1 bg-red-50 dark:bg-red-950 text-red-600 dark:text-red-400 text-xs font-sans rounded border border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900 transition-colors"
-                  >
-                    {pub.award} {showAwardDetail[i] ? '▼' : '▶'}
-                  </button>
-                )}
                 {pub.type === "paper" && pub.doi && (
                   <>
                     <a
@@ -267,31 +334,134 @@ function PublicationsSection({ onPublicationClick }: { onPublicationClick?: (pub
                     </button>
                   </>
                 )}
+                {"link" in pub && pub.link && (
+                  <a
+                    href={pub.link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded"
+                  >
+                    LINK
+                  </a>
+                )}
+                {"pdf" in pub && pub.pdf && (
+                  <a
+                    href={pub.pdf}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded"
+                  >
+                    PDF
+                  </a>
+                )}
               </div>
-              {pub.awardDetail && showAwardDetail[i] && (
-                <div className="mt-3 p-3 border-2 border-dashed border-gray-400 dark:border-gray-600 rounded bg-gray-50/50 dark:bg-gray-900/30">
-                  <p className="text-sm font-sans text-foreground">
-                    {pub.awardDetail.split(' ').map((word, idx) => 
-                      word === 'Best' || word === 'Paper' || word === 'Award' ? 
-                      <span key={idx} className="font-semibold">{word} </span> : 
-                      <span key={idx}>{word} </span>
-                    )}
-                  </p>
-                  {pub.presentations && (
-                    <ul className="mt-2 space-y-1 text-sm font-sans text-foreground">
-                      {(pub.presentations as { date: string; text: string; award: string | null }[]).filter(p => p.award).map((pres, idx) => (
-                        <li key={idx} className="flex items-start gap-1">
-                          <span className="mr-2">•</span>
-                          <span>{pres.text}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              )}
             </div>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+// All DiSPA talks/posters as cards. Clicking a card opens its detail page.
+const DISPA_PRESENTATIONS = (PUBLICATIONS[0].presentations ?? []) as Presentation[];
+
+function presentationResources(p: Presentation): string[] {
+  const out: string[] = [];
+  if (p.paper) out.push("Paper");
+  if (p.pdf) out.push(p.kind === "Poster" ? "Poster" : "Slides");
+  return out;
+}
+
+function PresentationsSection({ onSelect }: { onSelect: (p: Presentation) => void }) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {DISPA_PRESENTATIONS.map((pres, i) => {
+        const resources = presentationResources(pres);
+        return (
+          <button
+            key={i}
+            onClick={() => onSelect(pres)}
+            className="group block text-left p-5 border border-border rounded-lg hover:border-foreground/40 hover:shadow-sm transition-all duration-200"
+          >
+            <div className="flex items-start justify-between gap-2 mb-2">
+              <span className="font-mono text-xs text-muted-foreground">{pres.date}</span>
+              {pres.award && (
+                <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${awardBadgeClass(pres.award)}`}>
+                  {pres.award}
+                </span>
+              )}
+            </div>
+            <p className="font-garamond text-lg text-foreground leading-snug group-hover:text-primary transition-colors">
+              {pres.venue}
+            </p>
+            <p className="mt-1 text-sm font-sans text-muted-foreground">
+              {[pres.kind, pres.session, pres.location].filter(Boolean).join(" · ")}
+              {pres.note && <span className="font-mono text-xs"> ({pres.note})</span>}
+            </p>
+            <p className="mt-3 text-xs font-mono text-muted-foreground">
+              {resources.length > 0 ? resources.join(" · ") : "Details"}
+              <span className="ml-1 group-hover:text-primary transition-colors">→</span>
+            </p>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const LINK_BTN = "px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded";
+
+function PresentationDetailSection({ presentation, onBack }: { presentation: Presentation | null; onBack: () => void }) {
+  if (!presentation) return null;
+  const p = presentation;
+  const title = p.title ?? PUBLICATIONS[0].title;
+  return (
+    <div className="max-w-3xl">
+      <button onClick={onBack} className="text-xs font-mono text-muted-foreground hover:text-primary transition-colors mb-6">
+        ← Presentations
+      </button>
+      <div className="mb-8">
+        <div className="flex items-center gap-3 flex-wrap mb-3">
+          <h1 className="font-garamond text-3xl md:text-4xl text-foreground leading-tight">{p.venue}</h1>
+          {p.award && (
+            <span className={`px-2 py-0.5 text-xs font-sans rounded whitespace-nowrap ${awardBadgeClass(p.award)}`}>{p.award}</span>
+          )}
+        </div>
+        {p.fullName && <p className="text-base font-sans text-muted-foreground">{p.fullName}</p>}
+        <p className="mt-1 text-sm font-mono text-muted-foreground">
+          {[p.date, p.location].join(" · ")}
+        </p>
+      </div>
+
+      <div className="space-y-8">
+        <section>
+          <h2 className="font-garamond text-2xl text-foreground mb-3">Presentation</h2>
+          <p className="font-garamond text-lg text-foreground leading-snug">{title}</p>
+          <p className="mt-1 text-sm font-sans text-muted-foreground">
+            {[p.kind + " presentation", p.session].filter(Boolean).join(" · ")}
+            {p.note && <span className="font-mono text-xs"> ({p.note})</span>}
+          </p>
+        </section>
+
+        {p.about && (
+          <section>
+            <h2 className="font-garamond text-2xl text-foreground mb-3">About the venue</h2>
+            <p className="text-base font-sans text-foreground leading-relaxed">{p.about}</p>
+          </section>
+        )}
+
+        <div className="flex gap-3 flex-wrap pt-2">
+          {p.paper && (
+            <a href={p.paper.href} target="_blank" rel="noreferrer" className={LINK_BTN}>{p.paper.label}</a>
+          )}
+          {p.pdf && (
+            <a href={p.pdf} target="_blank" rel="noreferrer" className={LINK_BTN}>{presentationPdfLabel(p)}</a>
+          )}
+          {p.url && (
+            <a href={p.url} target="_blank" rel="noreferrer" className={LINK_BTN}>Conference website</a>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -304,6 +474,36 @@ function NewsSection() {
         <div key={i} className={`grid grid-cols-[7rem_1fr] gap-4 ${i > 0 ? 'border-t' : ''} border-border ${i === 0 ? 'pb-4' : 'py-4'}`}>
           <span className="font-mono text-xs text-muted-foreground pt-0.5">{item.date}</span>
           <p className="text-base font-sans text-foreground leading-relaxed">{renderNewsText(item)}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+type VitaeItem = {
+  period: string;
+  title: string;
+  detail: string;
+  projects?: { title: string; bullets: string[] }[]; // nested sub-projects (e.g. lab work)
+};
+
+function VitaeProjects({ projects }: { projects: VitaeItem["projects"] }) {
+  if (!projects?.length) return null;
+  return (
+    <div className="mt-3 space-y-3">
+      {projects.map((proj, i) => (
+        <div key={i}>
+          <p className="text-sm font-sans text-foreground">
+            <span className="font-mono text-xs text-muted-foreground mr-2">({i + 1})</span>
+            {proj.title}
+          </p>
+          <ul className="mt-1 space-y-1 pl-4">
+            {proj.bullets.map((b, j) => (
+              <li key={j} className="text-sm font-sans text-muted-foreground leading-relaxed list-['–'] pl-2">
+                {b}
+              </li>
+            ))}
+          </ul>
         </div>
       ))}
     </div>
@@ -327,7 +527,33 @@ function VitaeSection() {
     {
       heading: "Research Experience",
       items: [
-        { period: "Feb 2024–Present", title: "Researcher, PRISM Lab", detail: "Dongguk University, Seoul, Korea (Advisor: Dr. Sangsoo Lim)" },
+        {
+          period: "Mar 2024–Aug 2026",
+          title: "Undergraduate Research Assistant, PRISM Lab",
+          detail: "Precision Research in Smart Medicine (PRISM) Lab, Dongguk University, Seoul, Korea · Advisor: Dr. Sangsoo Lim",
+          projects: [
+            {
+              title: "DiSPA: Differential Substructure-Pathway Attention for Drug Response Prediction",
+              bullets: [
+                "Developed an interpretable deep learning framework; proposed and implemented pathway-level tokenization of 1,692 genes into 94 KEGG pathway representations to address high-dimensional gene expression and computational overhead.",
+                "Modeled context-dependent drug substructure–pathway interactions using dual-view differential cross-attention, achieving the lowest RMSE across all four evaluation settings, including a 3.09% reduction over the strongest baseline on the disjoint-set split.",
+                "Analyzed substructure–pathway attention for context-dependent drug responses; explored zero-shot transfer to single-cell and spatial transcriptomics.",
+              ],
+            },
+            {
+              title: "GNN-Based Atomic Energy and Force Prediction (2024 Samsung AI Challenge)",
+              bullets: [
+                "Incorporated edge-variant graph filters into a GNN-based machine learning force field model for capturing atom-to-atom interactions; achieved a top 10% ranking among 100+ teams.",
+              ],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      heading: "Professional Experience",
+      items: [
+        { period: "Aug–Dec 2025", title: "AI Engineer Intern, Lawchat", detail: "Seoul, Korea · Developed a FastAPI-based case-law retrieval module for an LLM-powered legal AI assistant integrating an external government legal API; designed an extensible Adapter-pattern architecture with response preprocessing and API-key protection" },
       ],
     },
     {
@@ -351,8 +577,9 @@ function VitaeSection() {
       ],
     },
     {
-      heading: "Grants",
+      heading: "Fellowships & Grants",
       items: [
+        { period: "2026", title: "ISCB Fellowship", detail: "International Society for Computational Biology (ISCB)" },
         { period: "2025", title: "Creative Independent Research Support Program", detail: "Dongguk University, Korea · Project Title: PathDCA: Pathway-Level Differential Cross Attention for Enhanced Drug Response Prediction" },
       ],
     },
@@ -365,17 +592,10 @@ function VitaeSection() {
       ],
     },
     {
-      heading: "Teaching",
+      heading: "Leadership & Outreach",
       items: [
         { period: "2024–2026", title: "President & Mentor, HI-SW IT Mentoring Club", detail: "Led portfolio-website and ML workshops; taught Entry-based coding and Google Slides to special-needs classes for 1.5 years; received the Best Mentor Award." },
-      ],
-    },
-    {
-      heading: "Certifications",
-      items: [
-        { period: "2025", title: "TOPCIT Level 4", detail: "Institute for Information & Communications Technology Planning & Evaluation" },
-        { period: "2025", title: "Engineer Information Processing", detail: "Human Resources Development Service of Korea" },
-        { period: "2024", title: "SQLD (SQL Developer)", detail: "Korea Data Agency" },
+        { period: "2025–2026", title: "Executive Member, PTSTAR (Intercollegiate Presentation Club)", detail: "Co-presented to 100+ attendees at an interclub competition (Excellence Award); developed an interactive peer-feedback website integrated into the club's curriculum and delivered a one-hour workshop on presentation development and slide design." },
       ],
     },
     {
@@ -385,13 +605,6 @@ function VitaeSection() {
         { period: "", title: "Machine Learning", detail: "PyTorch, PyTorch Geometric, scikit-learn, Pandas, NumPy" },
         { period: "", title: "Web Development", detail: "HTML, CSS, JavaScript, React" },
         { period: "", title: "Bioinformatics", detail: "RDKit, Scanpy, Cytoscape" },
-      ],
-    },
-    {
-      heading: "Languages",
-      items: [
-        { period: "", title: "English", detail: "TOEFL iBT 100 (5.0)" },
-        { period: "", title: "Korean", detail: "Native" },
       ],
     },
   ];
@@ -409,7 +622,7 @@ function VitaeSection() {
           <h2 className="font-garamond text-2xl text-foreground mb-4 font-normal">{sec.heading}</h2>
           {'subsections' in sec ? (
             <div className="space-y-6">
-              {(sec as { heading: string; subsections: { subheading: string; items: { period: string; title: string; detail: string }[] }[] }).subsections.map((sub) => (
+              {(sec as { heading: string; subsections: { subheading: string; items: VitaeItem[] }[] }).subsections.map((sub) => (
                 <div key={sub.subheading}>
                   <p className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-1">{sub.subheading}</p>
                   <div className="space-y-0">
@@ -428,12 +641,13 @@ function VitaeSection() {
             </div>
           ) : (
             <div className="space-y-0">
-              {(sec as { heading: string; items: { period: string; title: string; detail: string }[] }).items.map((item, i) => (
+              {(sec as { heading: string; items: VitaeItem[] }).items.map((item, i) => (
                 <div key={i} className="grid grid-cols-[8rem_1fr] gap-4 border-t border-border py-3">
                   <span className="font-mono text-xs text-muted-foreground pt-0.5">{item.period}</span>
                   <div>
                     <p className="text-base font-sans font-medium text-foreground leading-snug">{item.title}</p>
                     <p className="text-sm font-sans text-muted-foreground">{item.detail}</p>
+                    <VitaeProjects projects={item.projects} />
                   </div>
                 </div>
               ))}
@@ -505,15 +719,25 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
           <div className="mt-8">
             <h2 className="font-garamond text-2xl text-foreground mb-4">Presentation History</h2>
             <div className="space-y-0">
-              {(publication.presentations as { date: string; text: string; award: string | null }[]).map((pres, idx) => (
+              {(publication.presentations as Presentation[]).map((pres, idx) => (
                 <div key={idx} className="grid grid-cols-[7rem_1fr] gap-4 border-t border-border py-3">
                   <span className="font-mono text-xs text-muted-foreground pt-0.5">{pres.date}</span>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-sans text-foreground">{pres.text}</span>
+                    <span className="text-sm font-sans text-foreground">{presentationLine(pres)}</span>
                     {pres.award && (
-                      <span className="px-1.5 py-0.5 bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400 text-xs font-sans rounded">
+                      <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${awardBadgeClass(pres.award)}`}>
                         {pres.award}
                       </span>
+                    )}
+                    {pres.pdf && (
+                      <a
+                        href={pres.pdf}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="px-1.5 py-0.5 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded"
+                      >
+                        {presentationPdfLabel(pres)}
+                      </a>
                     )}
                   </div>
                 </div>
@@ -584,6 +808,7 @@ export default function App() {
     return (hash as Section) || "about";
   });
   const [selectedPublication, setSelectedPublication] = useState<typeof PUBLICATIONS[0] | null>(null);
+  const [selectedPresentation, setSelectedPresentation] = useState<Presentation | null>(null);
   const [isAdmin, setIsAdmin] = useState(() => window.location.hash.slice(1) === ADMIN_SLUG);
 
   useEffect(() => {
@@ -709,6 +934,18 @@ export default function App() {
               setSelectedPublication(pub);
               handleSectionChange("publication-detail");
             }} />
+            <section className="pt-4">
+              <h2 className="font-garamond text-2xl font-normal text-foreground mb-2 border-b border-border pb-3">
+                Presentations
+              </h2>
+              <p className="text-sm text-muted-foreground font-sans mb-6">
+                Talks and posters on DiSPA. Click a card to open the slides or poster.
+              </p>
+              <PresentationsSection onSelect={(pres) => {
+                setSelectedPresentation(pres);
+                handleSectionChange("presentation-detail");
+              }} />
+            </section>
           </div>
         )}
         {activeSection === "news" && (
@@ -730,6 +967,9 @@ export default function App() {
           </div>
         )}
         {activeSection === "publication-detail" && <PublicationDetailSection publication={selectedPublication} />}
+        {activeSection === "presentation-detail" && (
+          <PresentationDetailSection presentation={selectedPresentation} onBack={() => handleSectionChange("publications")} />
+        )}
       </main>
 
       {/* Footer */}

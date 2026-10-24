@@ -3,3 +3,6 @@ dist
 .env
 .env.local
 .DS_Store
+
+# Claude Code project notes
+CLAUDE.md
