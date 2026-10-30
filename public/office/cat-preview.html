@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Cat preview</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        html, body { height: 100%; margin: 0; background: #efe9df; font-family: 'DM Mono', monospace; color: #1a1916; overflow: hidden; }
+        canvas { display: block; width: 100%; height: 100%; }
+        .labels { position: fixed; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); pointer-events: none; }
+        .labels span { align-self: start; margin: 14px; padding: 6px 10px; border-radius: 8px; background: rgba(255,253,250,.85); font-size: 12px; letter-spacing: .06em; }
+        .hint { position: fixed; left: 14px; bottom: 14px; padding: 6px 10px; border-radius: 8px; background: rgba(255,253,250,.85); font-size: 12px; }
+        .hint a { color: #c0432a; }
+    </style>
+</head>
+<body>
+    <canvas id="c"></canvas>
+    <div class="labels"><span>FRONT</span><span>SIDE</span><span>ROOM CAMERA</span></div>
+    <p class="hint">drag to turn · <a href="?coat=tabby&pose=stand">Nori</a> · <a href="?coat=solid&pose=loaf">Cat 1 (loaf)</a> · <a href="index.html#office">back to the office</a></p>
+    <script type="module">
+        import { THREE } from './js/three.js';
+        import { buildCat } from './js/cat.js';
+
+        const q = new URLSearchParams(location.search);
+        const coat = q.get('coat') || 'tabby', pose = q.get('pose') || 'stand';
+
+        const canvas = document.getElementById('c');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.NeutralToneMapping;
+        renderer.setScissorTest(true);
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xefe9df);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0xd9ccb6, 2.0));
+        const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+        sun.position.set(2, 4, 3);
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048);
+        Object.assign(sun.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1, near: 0.5, far: 10 });
+        sun.shadow.bias = -0.0004;
+        scene.add(sun);
+        const floor = new THREE.Mesh(new THREE.CircleGeometry(1.0, 48), new THREE.MeshStandardMaterial({ color: 0xdcc39d, roughness: 0.8 }));
+        floor.rotation.x = -Math.PI / 2;
+        floor.receiveShadow = true;
+        scene.add(floor);
+
+        // ?glb=<path> previews a model file instead: centred on the floor, scaled to `h` metres tall
+        // (default 0.32), turned by `yaw` degrees. Prints the raw size to the console.
+        const glbSrc = q.get('glb');
+        const cat = glbSrc ? { group: new THREE.Group() } : buildCat({ coat, pose });
+        scene.add(cat.group);
+        if (!glbSrc && pose === 'stand') { cat.head.rotation.z = 0.08; }   // the head tilt from the drawing
+        if (glbSrc) {
+            const { GLTFLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js/+esm');
+            const gltf = await new GLTFLoader().loadAsync(glbSrc);
+            const model = gltf.scene;
+            model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+            const box = new THREE.Box3().setFromObject(model);
+            const size = box.getSize(new THREE.Vector3());
+            console.log('glb size', size.toArray().map((v) => v.toFixed(3)), 'min', box.min.toArray().map((v) => v.toFixed(3)));
+            const h = Number(q.get('h') || 0.32);
+            const s = h / size.y;
+            model.scale.setScalar(s);
+            model.rotation.y = THREE.MathUtils.degToRad(Number(q.get('yaw') || 0));
+            const box2 = new THREE.Box3().setFromObject(model);
+            const c = box2.getCenter(new THREE.Vector3());
+            model.position.set(-c.x, -box2.min.y, -c.z);
+            cat.group.add(model);
+            window.__glb = { size: size.toArray(), scale: s };
+        }
+
+        const target = new THREE.Vector3(0, glbSrc ? Number(q.get('h') || 0.32) / 2 : pose === 'stand' ? 0.2 : 0.1, 0);
+        const dist = 1.15;
+        const views = [
+            { pos: new THREE.Vector3(0, 0.22, 1).normalize() },
+            { pos: new THREE.Vector3(1, 0.2, 0).normalize() },
+            // the office overview looks from the front-right, slightly above (theta 0.6, phi 1.44)
+            { pos: new THREE.Vector3().setFromSpherical(new THREE.Spherical(1, 1.44, 0.6)) },
+        ].map((v) => {
+            const cam = new THREE.PerspectiveCamera(32, 1, 0.05, 20);
+            cam.position.copy(target).addScaledVector(v.pos, dist);
+            cam.lookAt(target);
+            return cam;
+        });
+
+        let drag = null, yaw = 0;
+        canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, yaw }; });
+        addEventListener('pointermove', (e) => { if (drag) yaw = drag.yaw + (e.clientX - drag.x) * 0.01; });
+        addEventListener('pointerup', () => { drag = null; });
+
+        function render() {
+            const W = innerWidth, H = innerHeight, w = Math.floor(W / 3);
+            renderer.setSize(W, H, false);
+            cat.group.rotation.y = yaw;
+            views.forEach((cam, i) => {
+                cam.aspect = w / H;
+                cam.updateProjectionMatrix();
+                renderer.setViewport(i * w, 0, w, H);
+                renderer.setScissor(i * w, 0, w, H);
+                renderer.render(scene, cam);
+            });
+        }
+        renderer.setAnimationLoop(render);
+        canvas.classList.add('ready');
+    </script>
+</body>
+</html>

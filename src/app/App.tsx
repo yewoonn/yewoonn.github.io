@@ -22,6 +22,9 @@ const NAV_LINKS: { id: Section; label: string }[] = [
   { id: "contact", label: "contact" },
 ];
 
+// The walk-in 3D office is a separate static page in `public/office/` (served at /office/).
+const OFFICE_URL = "/office/";
+
 // Slides/posters live in `public/presentations/` and are linked as `/presentations/<file>.pdf`.
 type Presentation = {
   date: string;
@@ -877,6 +880,13 @@ export default function App() {
                 {link.label}
               </button>
             ))}
+            <a
+              href={OFFICE_URL}
+              className="text-sm font-sans tracking-wide text-muted-foreground hover:text-foreground transition-colors duration-150"
+              title="Walk into my office (3D)"
+            >
+              office
+            </a>
             <span className="text-muted-foreground/30">|</span>
             <a
               href="#"

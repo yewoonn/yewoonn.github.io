@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Yewon Han — walk into my private office. A small 3D room about how I work and who I am: the research on the monitor, the corkboard of how I learned to speak up, the sports I keep starting, a scrapbook of small things, and two cats.">
+    <title>Yewon Han | Private Office</title>
+    <!-- Link previews (LinkedIn, Slack, X, KakaoTalk …) -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://yewoonn.github.io/office/">
+    <meta property="og:title" content="Yewon Han — walk into my private office">
+    <meta property="og:description" content="Every academic homepage is a list. This one has a door. Open it: the research roadmap on the whiteboard, DiSPA on the monitor, awards on the wall, and the corner where I train.">
+    <meta property="og:image" content="https://yewoonn.github.io/office/assets/img/og.jpg">
+    <meta property="og:image:width" content="1366">
+    <meta property="og:image:height" content="768">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="css/office.css?v=1">
+</head>
+<body>
+
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div id="markers" aria-label="Objects in the office"></div>
+    <div id="tooltip" role="status" aria-live="polite"></div>
+    <!-- Shown beside the pointer while a cat is hovered: its name and a short clip (see CATS in js/content.js). -->
+    <aside id="card" class="card" hidden aria-hidden="true">
+        <video class="card-video" muted loop playsinline preload="metadata"></video>
+        <b class="card-name"></b>
+        <p class="card-text"></p>
+    </aside>
+
+    <!-- Top bar -->
+    <nav class="topbar">
+        <div class="top-left">
+            <a class="brand" href="#" data-action="home">Yewon Han <span>· Private Office</span></a>
+            <!-- Live Seoul time; js/clock.js fills it in and uses it to pick the day or night theme. -->
+            <button class="clock" id="clock" title="Seoul time — click to switch between day and night">
+                <span class="clock-icon" aria-hidden="true"></span>
+                <span class="clock-place">Seoul, Korea</span>
+                <span class="clock-time">--:-- KST</span>
+            </button>
+        </div>
+        <div class="top-links">
+            <button class="only-inside" data-action="exit">← Lobby</button>
+            <a class="hide-sm" href="https://drive.google.com/file/d/1ta6kIAYb7hwDXzKqQ4mfRqlANlNm2J5w/view?usp=sharing" target="_blank" rel="noopener">CV</a>
+            <a class="hide-sm" href="/">Classic site ↗</a>
+        </div>
+    </nav>
+
+    <!-- Lobby: the wall outside the office. Everything here is plain HTML, readable without 3D. -->
+    <section class="lobby" id="lobby" aria-label="Entrance">
+        <div class="lobby-row">
+            <header class="plate">
+                <p class="eyebrow">Private Office</p>
+                <div class="plate-head">
+                    <img src="assets/img/profile.jpg" alt="Portrait of Yewon Han">
+                    <div>
+                        <h1>Yewon Han</h1>
+                        <p class="plate-role">Undergraduate Researcher</p>
+                    </div>
+                </div>
+                <p class="plate-affil"><a href="http://sangsoolim.notion.site" target="_blank" rel="noopener">PRISM Lab</a>, Dongguk University · B.S. in Computer Science</p>
+                <p class="plate-tagline">I build interpretable machine learning models for precision medicine, so that a prediction about a patient comes with a reason a clinician can read.</p>
+                <p class="plate-keywords"><em>Keywords:</em> explainable AI, precision medicine, drug response prediction, biomedical AI</p>
+                <ul class="plate-stats" aria-label="Highlights">
+                    <li><b>ISMB '26</b><span>first-author proceedings paper</span></li>
+                    <li><b>2</b><span>poster excellence awards</span></li>
+                    <li><b>ISCB</b><span>Fellowship, 2026</span></li>
+                </ul>
+                <div class="plate-links">
+                    <a href="mailto:yewoonn02@gmail.com">Email</a>
+                    <a href="https://drive.google.com/file/d/1ta6kIAYb7hwDXzKqQ4mfRqlANlNm2J5w/view?usp=sharing" target="_blank" rel="noopener">CV</a>
+                    <a href="https://github.com/yewoonn" target="_blank" rel="noopener">GitHub</a>
+                    <a href="https://www.linkedin.com/in/han-yewon" target="_blank" rel="noopener">LinkedIn</a>
+                </div>
+                <p class="only-sm">Prefer a plain page? <a href="/">Classic site ↗</a></p>
+                <p class="visitors" id="visitors" hidden><span class="dot"></span>You are visitor <b></b> — thanks for stopping by.</p>
+            </header>
+
+            <div class="door">
+                <!-- The doorway is a hole in the wall: the 3D office shows through once the leaf swings open. -->
+                <div class="doorway">
+                    <button class="door-leaf" data-action="enter" aria-label="Open the door and enter the office">
+                        <span class="door-sign"><b>Yewon Han</b><small>Come in — it’s open</small></span>
+                        <span class="door-inset"></span>
+                        <span class="door-knob"></span>
+                    </button>
+                </div>
+                <button class="door-cta" data-action="enter" tabindex="-1" aria-hidden="true">Open the door <span>→</span></button>
+            </div>
+
+            <aside class="board" aria-label="Notice board">
+                <p class="eyebrow">Notice board</p>
+                <div class="note">
+                    <h2><span class="dot" aria-hidden="true"></span>Seeking PhD positions in Biomedical AI</h2>
+                    <p>AI for drug discovery, explainable AI, drug response prediction. If I could be a good fit for your group, I’d love to hear from you:
+                    <a href="mailto:yewoonn02@gmail.com">yewoonn02@gmail.com</a></p>
+                </div>
+                <h3 class="board-sub">Latest news</h3>
+                <ul class="board-news" id="lobby-news"></ul>
+                <h3 class="board-sub board-dir">Inside the office</h3>
+                <div class="board-directory board-dir" id="lobby-directory"></div>
+                <p class="board-credit">Built on <a href="https://github.com/jong980812/walk-in-homepage" target="_blank" rel="noopener">walk-in-homepage</a> by Jongseo Lee (MIT).</p>
+            </aside>
+        </div>
+        <div class="lobby-floor"></div>
+    </section>
+
+    <!-- Section chips: keyboard/mobile-friendly way into every panel -->
+    <p class="hint" id="hint">Click a numbered object to open it · drag to look around</p>
+    <nav class="chips" id="chips" aria-label="Sections">
+        <button class="chip-tour" data-action="tour">Tour →</button>
+    </nav>
+
+    <!-- Detail panel -->
+    <aside class="panel" id="panel" aria-hidden="true" aria-labelledby="panel-title">
+        <div class="panel-head">
+            <div>
+                <p class="panel-eyebrow" id="panel-eyebrow"></p>
+                <h2 class="panel-title" id="panel-title" tabindex="-1"></h2>
+            </div>
+            <button class="panel-close" data-action="close" aria-label="Close panel">×</button>
+        </div>
+        <div class="panel-body" id="panel-body"></div>
+        <div class="panel-foot">
+            <button class="foot-btn" data-action="prev" id="foot-prev"></button>
+            <span class="foot-count" id="foot-count"></span>
+            <button class="foot-btn next" data-action="next" id="foot-next"></button>
+        </div>
+    </aside>
+
+    <p class="scene-error" id="scene-error" role="alert" hidden></p>
+
+    <noscript>
+        <div class="noscript">This page needs JavaScript. Visit the <a href="/">classic homepage</a> instead.</div>
+    </noscript>
+
+    <!-- ================= Panel content ================= -->
+
+    <template id="tpl-about">
+        <p>I am an undergraduate researcher in <strong>Biomedical AI</strong> at
+        <a href="http://sangsoolim.notion.site" target="_blank" rel="noopener"><strong>PRISM Lab</strong></a>,
+        Dongguk University, advised by <strong>Dr. Sangsoo Lim</strong>. I build interpretable machine learning
+        models for precision medicine, and I am currently <strong>seeking PhD positions</strong> in Biomedical AI,
+        AI for drug discovery and Explainable AI.</p>
+
+        <p>My work centres on <strong>DiSPA</strong>, a first-author project accepted to the ISMB 2026 Proceedings
+        Track. It predicts drug response by modelling how drug substructures interact with pathway-level cellular
+        context, so that treatment sensitivity can be understood in a biologically interpretable way. Along the
+        way I learned model design, data analysis and biological interpretation, and I grew into project
+        management, leadership and public speaking.</p>
+
+        <p>I hope to help bridge the gap between powerful deep learning models and clinically meaningful
+        precision medicine, and I am glad to connect with anyone who shares these interests.</p>
+
+        <h3 class="p-sub">Education &amp; experience</h3>
+        <ul class="timeline">
+            <li><b>B.S. in Computer Science Engineering</b><span>Dongguk University, Seoul · 2022 – 2026 · GPA 4.3/4.5 (major 4.34/4.5)</span></li>
+            <li><b>Undergraduate Research Assistant, PRISM Lab</b><span>Precision Research in Smart Medicine · Dongguk University · 2024.3 – 2026.8</span></li>
+            <li><b>AI Engineer Intern, Lawchat</b><span>Seoul · 2025.8 – 2025.12 · case-law retrieval for an LLM-powered legal assistant</span></li>
+        </ul>
+    </template>
+
+
+
+
+
+
+    <template id="tpl-mentoring">
+        <p class="p-lead">Explaining a model to a reviewer and explaining a loop to a twelve-year-old are the
+        same job. The corkboard keeps three kinds of it.</p>
+        <h3 class="p-sub">IT Mentoring Club</h3>
+        <ul class="timeline">
+            <li><b>President &amp; Mentor, HI-SW IT Mentoring Club</b><span>2024 – 2026 · portfolio-website and ML workshops · taught Entry-based coding and Google Slides to special-needs classes for 1.5 years</span></li>
+        </ul>
+        <h3 class="p-sub">Presentation Club</h3>
+        <ul class="timeline">
+            <li><b>Executive Member, PTSTAR</b><span>2025 – 2026 · intercollegiate presentation club · co-presented to 100+ attendees at an interclub competition (Excellence Award) · built an interactive peer-feedback format</span></li>
+        </ul>
+        <h3 class="p-sub">Research Presentation</h3>
+        <ul class="timeline">
+            <li><b>Oral talks on DiSPA</b><span>ISMB 2026 (Washington, D.C.) · KCC 2026 (Top Conference Session, Jeju) · BIOINFO / ISCB-Asia 2026 (Highlight Track, Seoul, Nov 18)</span></li>
+            <li><b>Posters</b><span>KOGO 2026 and KCC 2025, both with Excellence Awards · RECOMB 2025</span></li>
+        </ul>
+        <div data-gallery="teaching" data-empty="Photos from workshops, classes and talks are on their way."></div>
+        <p class="p-note">Slides and posters are linked from the Research panel.</p>
+    </template>
+
+    <template id="tpl-research">
+        <div class="ri">
+            <span class="ri-num">01</span>
+            <h3>Explainable AI</h3>
+            <p>Models you can read. Every prediction ships with its attention map: which drug substructure
+            engaged which pathway, and why that changes from one cell line to the next.</p>
+        </div>
+        <div class="ri">
+            <span class="ri-num">02</span>
+            <h3>Drug Response Prediction</h3>
+            <p>DiSPA tokenizes 1,692 genes into 94 KEGG pathways and models context-dependent
+            substructure–pathway interactions with dual-view differential cross-attention.</p>
+        </div>
+        <div class="ri ri-next">
+            <span class="ri-num">03</span>
+            <h3>Precision Medicine</h3>
+            <p>Treatment-sensitivity predictions a clinician could act on, extended from cell lines to
+            single-cell and spatial transcriptomics. This is the PhD I am looking for.</p>
+        </div>
+        <p class="p-note">Interpretability is the means; the end is a decision about a patient.
+        <a href="https://doi.org/10.1093/bioinformatics/btag272" target="_blank" rel="noopener">DiSPA</a>
+        (Bioinformatics, ISMB 2026) achieved the lowest RMSE across all four evaluation settings while keeping
+        its attention readable at the pathway level.</p>
+        <h3 class="p-sub">Papers</h3>
+
+        <article class="pub pub-featured">
+            <img class="pub-figure" src="assets/img/dispa_overview.png" alt="DiSPA overview figure" loading="lazy">
+            <h3>DiSPA: Differential Substructure-Pathway Attention for Drug Response Prediction</h3>
+            <p class="pub-authors"><b>Han Y.</b>, Kim S., Jeong E., Lee S., Yun S., Lim S.</p>
+            <p class="pub-venue"><span class="chip chip-venue">Bioinformatics · ISMB 2026 Proceedings</span><span class="chip chip-spotlight">Oral · ~16% acceptance</span></p>
+            <p class="pub-links">
+                <a href="https://doi.org/10.1093/bioinformatics/btag272" target="_blank" rel="noopener">Paper</a>
+                <a href="/presentations/ismb2026-slides.pdf" target="_blank" rel="noopener">Slides</a>
+                <a href="/#publications">Classic site ↗</a>
+            </p>
+        </article>
+
+        <article class="pub">
+            <div class="pub-thumb pub-thumb-empty" aria-hidden="true">KCC '25</div>
+            <div>
+                <h3>A Pathway-Aware Bidirectional Cross Attention Framework for Drug Response Prediction</h3>
+                <p class="pub-authors"><b>Han Y.</b>†, Lee S.†, Lee S., Lim S. &nbsp;·&nbsp; † equal contribution</p>
+                <p class="pub-venue"><span class="chip chip-venue">Korea Computer Congress 2025</span><span class="chip chip-highlight">Excellence Award · poster</span></p>
+                <p class="pub-links">
+                    <a href="/presentations/kcc2025-paper.pdf" target="_blank" rel="noopener">Paper</a>
+                    <a href="/presentations/kcc2025-poster.pdf" target="_blank" rel="noopener">Poster</a>
+                </p>
+            </div>
+        </article>
+
+        <h3 class="p-sub">Talks &amp; posters on DiSPA</h3>
+        <ul class="plain-list">
+            <li><b>BIOINFO / GIW / ISCB-Asia 2026 · Seoul</b><span>Oral, Highlight Track (~8% selection) · Nov 18, 2026 <span class="chip chip-spotlight">upcoming</span></span></li>
+            <li><b>ISMB 2026 · Washington, D.C.</b><span>Oral, Bioinformatics Proceedings Track · Jul 15, 2026 · <a href="/presentations/ismb2026-slides.pdf" target="_blank" rel="noopener">Slides</a></span></li>
+            <li><b>KCC 2026 · Jeju</b><span>Oral, Top Conference Session · Jun 24, 2026 · <a href="/presentations/kcc2026-slides.pdf" target="_blank" rel="noopener">Slides</a></span></li>
+            <li><b>KOGO 2026 · Hongcheon</b><span>Poster, Excellence Award · Feb 6, 2026 · <a href="/presentations/kogo2026-poster.pdf" target="_blank" rel="noopener">Poster</a></span></li>
+            <li><b>KCC 2025 · Jeju</b><span>Poster, Excellence Award · Jul 4, 2025 · <a href="/presentations/kcc2025-poster.pdf" target="_blank" rel="noopener">Poster</a></span></li>
+            <li><b>RECOMB 2025 · Seoul</b><span>Poster · Apr 26, 2025 · <a href="/presentations/recomb2025-poster.pdf" target="_blank" rel="noopener">Poster</a></span></li>
+        </ul>
+
+        <h3 class="p-sub">Patents &amp; software</h3>
+        <ul class="plain-list">
+            <li><b>A Drug Response Prediction Framework Using Bidirectional Cross-Attention Based on Biological Pathways</b><span>Software Registration No. C-2025-040208 · Korea Copyright Commission · 2025</span></li>
+            <li><b>System and Method for Predicting Olfactory Characteristics of Odor Mixture Data</b><span>Korean Patent Application (pending) No. 10-2025-0003146 · 2025</span></li>
+            <li><b>Screen Reader-based Kiosk to Improve Accessibility for the Visually Impaired</b><span>Korean Patent Application (pending) No. 10-2025-0028145 · 2025</span></li>
+        </ul>
+    </template>
+
+    <!-- Recognition is rendered from js/recognition.js (see ui.js). -->
+    <template id="tpl-recognition"></template>
+
+    <!-- News is rendered from js/news.js (see ui.js); the lobby notice board reads the same list. -->
+    <template id="tpl-news"></template>
+
+
+
+
+    <template id="tpl-movement">
+        <p class="p-lead">Training is how I reset between experiments. The mat, the dumbbells and the running
+        shoes in the corner are not props.</p>
+        <div data-gallery="exercise" data-empty="Training photos are on their way."></div>
+    </template>
+
+    <template id="tpl-contact">
+        <p class="p-lead">Whether it's about PhD opportunities, research collaboration, or just to say hi —
+        my inbox is always open.</p>
+        <ul class="contact-list">
+            <li><span>Email</span><a href="mailto:yewoonn02@gmail.com">yewoonn02@gmail.com</a></li>
+            <li><span>GitHub</span><a href="https://github.com/yewoonn" target="_blank" rel="noopener">github.com/yewoonn</a></li>
+            <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/han-yewon" target="_blank" rel="noopener">han-yewon</a></li>
+            <li><span>Lab</span><a href="http://sangsoolim.notion.site" target="_blank" rel="noopener">PRISM Lab, Dongguk University</a></li>
+        </ul>
+        <div class="contact-actions">
+            <a class="btn btn-primary" href="mailto:yewoonn02@gmail.com">Email Me</a>
+            <a class="btn btn-ghost" href="https://drive.google.com/file/d/1ta6kIAYb7hwDXzKqQ4mfRqlANlNm2J5w/view?usp=sharing" target="_blank" rel="noopener">Download CV</a>
+        </div>
+        <p class="p-note">I am always open to collaboration and discussion on Biomedical AI, AI for drug discovery,
+        Explainable AI, drug response prediction and computational biology.</p>
+    </template>
+
+    <script>
+        // If the 3D module never starts (very old browser, blocked CDN), say so instead of showing an empty page.
+        window.addEventListener('error', function (e) { window.__officeError = window.__officeError || e.message; });
+        setTimeout(function () {
+            if (document.querySelector('#scene.ready') || document.body.classList.contains('no-webgl')) return;
+            var el = document.getElementById('scene-error');
+            el.innerHTML = 'The 3D office couldn’t load in this browser. Please visit the <a href="/">classic homepage</a>.' +
+                (window.__officeError ? '<small>' + String(window.__officeError).replace(/</g, '&lt;') + '</small>' : '');
+            el.hidden = false;
+        }, 10000);
+    </script>
+    <script type="module" src="js/main.js?v=1"></script>
+</body>
+</html>

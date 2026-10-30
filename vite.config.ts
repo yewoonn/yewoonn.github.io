@@ -16,9 +16,25 @@ function figmaAssetResolver() {
   }
 }
 
+// In `npm run dev`, `/office/` would fall through to the SPA's index.html; serve the static
+// walk-in office (public/office/index.html) instead, as GitHub Pages does in production.
+function officeIndex() {
+  return {
+    name: 'office-index',
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const [pathname, query] = req.url.split('?')
+        if (pathname === '/office' || pathname === '/office/') req.url = '/office/index.html' + (query ? `?${query}` : '')
+        next()
+      })
+    },
+  }
+}
+
 export default defineConfig({
   plugins: [
     figmaAssetResolver(),
+    officeIndex(),
     // The React and Tailwind plugins are both required for Make, even if
     // Tailwind is not being actively used – do not remove them
     react(),
