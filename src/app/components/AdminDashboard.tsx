@@ -277,7 +277,14 @@ export default function AdminDashboard() {
     // Visits arrive newest first (query orderBy ts desc); first visit ever per visitor marks "new".
     const firstSeen = new Map<string, string>();
     for (const v of [...visits].reverse()) if (!firstSeen.has(v.visitorId)) firstSeen.set(v.visitorId, v.id);
-    return { byDate, uniqueVisitors, uniqueByDate, byCountry, byCity, bySection, byVisitor, today, todayPlaces, firstSeen };
+    // Visits grouped by day, newest day first (visits are already newest first within a day).
+    const days = new Map<string, Visit[]>();
+    for (const v of visits) {
+      if (!days.has(v.date)) days.set(v.date, []);
+      days.get(v.date)!.push(v);
+    }
+    const byDay = [...days.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+    return { byDate, uniqueVisitors, uniqueByDate, byCountry, byCity, bySection, byVisitor, today, todayPlaces, firstSeen, byDay };
   }, [visits]);
 
   const signIn = async () => {
@@ -417,31 +424,49 @@ export default function AdminDashboard() {
         </section>
 
         <section>
-          <h2 className="font-garamond text-2xl text-foreground mb-4">Recent Visits</h2>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm font-sans">
-              <thead>
-                <tr className="text-left font-mono text-xs text-muted-foreground uppercase tracking-widest">
-                  <th className="py-2 pr-4 font-normal">When (KST)</th>
-                  <th className="py-2 pr-4 font-normal">Where</th>
-                  <th className="py-2 pr-4 font-normal">Entry</th>
-                  <th className="py-2 font-normal">Visitor</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visits.slice(0, 30).map((v) => (
-                  <tr key={v.id} className="border-t border-border">
-                    <td className="py-2 pr-4 font-mono text-xs text-muted-foreground whitespace-nowrap">{fmtWhen(v)}</td>
-                    <td className="py-2 pr-4 text-foreground">{v.city ? `${v.city}, ${v.country}` : v.country}</td>
-                    <td className="py-2 pr-4 text-muted-foreground">{v.section}</td>
-                    <td className="py-2 font-mono text-xs text-muted-foreground whitespace-nowrap">
-                      {v.visitorId.slice(0, 8)}
-                      {stats.firstSeen.get(v.visitorId) === v.id && <span className="ml-2 text-primary">new</span>}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <h2 className="font-garamond text-2xl text-foreground mb-1">Visits by Day</h2>
+          <p className="font-sans text-sm text-muted-foreground mb-4">날짜를 누르면 그날 방문이 시간순으로 펼쳐집니다. (한국 시간)</p>
+          <div className="border-b border-border">
+            {stats.byDay.map(([day, list], i) => {
+              const places = countBy(list, (v) => v.city || v.country).slice(0, 3).map((p) => p.label).join(", ");
+              return (
+                <details key={day} open={i === 0} className="group border-t border-border">
+                  <summary className="flex items-baseline gap-3 py-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                    <span className="font-mono text-xs text-muted-foreground transition-transform group-open:rotate-90">▸</span>
+                    <span className="font-mono text-sm text-foreground">{day}</span>
+                    <span className="font-sans text-sm text-muted-foreground">
+                      {list.length} visits · {new Set(list.map((v) => v.visitorId)).size} visitors
+                    </span>
+                    <span className="ml-auto font-sans text-xs text-muted-foreground truncate max-w-[45%]" title={places}>{places}</span>
+                  </summary>
+                  <div className="overflow-x-auto pb-3 pl-6">
+                    <table className="w-full text-sm font-sans">
+                      <thead>
+                        <tr className="text-left font-mono text-xs text-muted-foreground uppercase tracking-widest">
+                          <th className="py-1.5 pr-4 font-normal">Time</th>
+                          <th className="py-1.5 pr-4 font-normal">Where</th>
+                          <th className="py-1.5 pr-4 font-normal">Entry</th>
+                          <th className="py-1.5 font-normal">Visitor</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {list.map((v) => (
+                          <tr key={v.id} className="border-t border-border/60">
+                            <td className="py-1.5 pr-4 font-mono text-xs text-muted-foreground whitespace-nowrap">{fmtWhen(v).split(", ").pop()}</td>
+                            <td className="py-1.5 pr-4 text-foreground">{v.city ? `${v.city}, ${v.country}` : v.country}</td>
+                            <td className="py-1.5 pr-4 text-muted-foreground">{v.section}</td>
+                            <td className="py-1.5 font-mono text-xs text-muted-foreground whitespace-nowrap">
+                              {v.visitorId.slice(0, 8)}
+                              {stats.firstSeen.get(v.visitorId) === v.id && <span className="ml-2 text-primary">new</span>}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              );
+            })}
           </div>
         </section>
 
