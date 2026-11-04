@@ -63,9 +63,9 @@ export function whiteboardTexture() {
 
         const columns = [
             { x: 80, color: TEAL, title: 'Mentoring', lines: [
-                'HI-SW IT Mentoring Club', '  president & mentor · 2024–26',
-                'portfolio-website & ML workshops',
-                'Entry coding for special-needs', '  classes · 1.5 years',
+                'HI-SW Mentoring Club', '  president & mentor · 2024–26',
+                '60+ member club · 3 schools',
+                'special-education classes', '  · 1.5 years',
                 'explain the loop first,', '  then the model',
             ] },
             { x: W / 2 + 60, color: TERRA, title: 'Presentation', lines: [
@@ -346,9 +346,9 @@ export function corkboardTexture(images = {}) {
 
         const cols = [
             { x: 48,   title: 'IT Mentoring Club',      col: TEAL,  tint: '#9fb8a8', pins: TEAL,
-              memo: ['HI-SW · president & mentor', 'portfolio-website & ML', 'workshops · 2024–26', 'Entry coding for', 'special-needs classes · 1.5 yr'] },
+              memo: ['HI-SW · president & mentor', '60+ members · 3 schools', '2024–26', 'special-education', 'classes · 1.5 yr'] },
             { x: 616,  title: 'Presentation Club',      col: TERRA, tint: '#cfa58f', pins: TERRA,
-              memo: ['PTSTAR · exec member', '2025–26', '100+ audience', 'Excellence Award ★', 'peer-feedback format'] },
+              memo: ['PTSTAR · exec member', '2025–26', '100+ audience', 'Excellence Award ★', 'peer-feedback website'] },
             { x: 1184, title: 'Research Presentation',  col: INK,   tint: '#b9c6d8', pins: GOLD,
               memo: ["ISMB '26 · oral · D.C.", "KCC '26 · oral", "ISCB-Asia '26 · Highlight", "posters: KOGO '26 ★", "KCC '25 ★ · RECOMB '25"] },
         ];
@@ -556,6 +556,52 @@ export function skyTexture(phase) {
                     }
                 }
             }
+        }
+    });
+}
+
+// The MacBook screen: a quiet wallpaper with a row of small folder icons, as seen from the room. The real
+// desktop is HTML; this is only what the little screen shows before you click.
+export function desktopScreenTexture(folders) {
+    return canvasTex(1024, 640, (c, W, H) => {
+        // the blue wallpaper
+        const g = c.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, '#5a45d8'); g.addColorStop(0.42, '#2b4ae0'); g.addColorStop(1, '#0e2a8c');
+        c.fillStyle = g; c.fillRect(0, 0, W, H);
+        const blob = (x, y, r, col) => { const rg = c.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = rg; c.fillRect(0, 0, W, H); };
+        blob(W * 0.18, H * 0.12, W * 0.5, 'rgba(150,125,255,0.8)');
+        blob(W * 0.78, H * 0.22, W * 0.42, 'rgba(80,120,255,0.65)');
+        blob(W * 0.55, H, W * 0.6, 'rgba(8,36,140,0.95)');
+        c.save(); c.translate(W / 2, H / 2); c.rotate(-0.5);
+        const rib = c.createLinearGradient(-80, 0, 80, 0); rib.addColorStop(0, 'rgba(255,255,255,0)'); rib.addColorStop(0.5, 'rgba(255,255,255,0.22)'); rib.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = rib; c.fillRect(-80, -H, 160, 2 * H); c.restore();
+        // menu bar
+        c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(0, 0, W, 36);
+        c.fillStyle = '#111'; c.beginPath(); c.arc(26, 18, 7, 0, TAU); c.fill();
+        c.font = '700 16px "DM Sans"'; c.textAlign = 'left'; c.fillText("Yewon's Corner", 44, 24);
+        c.font = '500 15px "DM Sans"';
+        let mx = 230; for (const m of ['Research', 'Contact', 'CV']) { c.fillText(m, mx, 24); mx += c.measureText(m).width + 22; }
+        c.textAlign = 'right'; c.fillText('Fri Oct 30  9:51 PM', W - 24, 24);
+        // folders down the left
+        folders.forEach((f, i) => {
+            const x = 30, y = 60 + i * 92, cx = x + 46;
+            c.fillStyle = '#5ea6d8'; roundRect(c, cx - 30, y + 8, 60, 44, 6); c.fill(); roundRect(c, cx - 30, y + 4, 24, 10, 3); c.fill();
+            c.fillStyle = '#a6d4f0'; roundRect(c, cx - 30, y + 16, 60, 36, 6); c.fill();
+            c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = '500 13px "DM Sans"'; c.fillText(f.label, cx, y + 70, 110);
+        });
+        // welcome text
+        c.fillStyle = '#e5e7eb'; c.textAlign = 'center';
+        c.font = '200 28px "DM Sans"'; c.fillText("Hey, I'm Yewon! Welcome to my", W / 2 + 40, H / 2 - 60);
+        c.font = 'italic 400 120px "EB Garamond"'; c.fillText('MacBook', W / 2 + 40, H / 2 + 60);
+        // dock
+        const tiles = ['#3f93de', '#1f8ff0', '#f3f4f6', '#c8a06a', '#22262b', '#e5e7eb', '#cbd5e1', null, '#c8573c'];
+        const tw = 46, gap = 8, sep = 10, n = tiles.filter(Boolean).length;
+        const dockW = n * tw + (n - 1) * gap + sep + 20, dx = W / 2 - dockW / 2, dy = H - 72;
+        c.fillStyle = 'rgba(255,255,255,0.22)'; roundRect(c, dx, dy, dockW, 60, 16); c.fill();
+        let tx = dx + 10;
+        for (const col of tiles) {
+            if (!col) { c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(tx + 1, dy + 12, 1, 36); tx += sep; continue; }
+            c.fillStyle = col; roundRect(c, tx, dy + 7, tw, tw, 11); c.fill(); tx += tw + gap;
         }
     });
 }

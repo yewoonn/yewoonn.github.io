@@ -22,6 +22,123 @@ type Visit = {
   city: string;
 };
 
+// One "time on section" record: seconds per section, sent when a visitor's tab was hidden.
+type Session = {
+  id: string;
+  date: string;
+  visitorId: string;
+  page: "site" | "office";
+  total: number;
+  durations: Record<string, number>;
+  clicks?: Record<string, number>; // classic site only: link clicks (CV, PDFs, DOI, …)
+};
+
+// Friendly names for the section keys the trackers send.
+const SECTION_LABEL: Record<string, string> = {
+  about: "About",
+  publications: "Publications",
+  news: "News",
+  vitae: "Vitae",
+  contact: "Contact",
+  "publication-detail": "Publication page",
+  "presentation-detail": "Presentation page",
+  lobby: "Lobby",
+  room: "Room (3D)",
+  desktop: "MacBook desktop",
+  experiences: "People & Experiences",
+  cats: "Cats folder",
+  moments: "Moments (Photos)",
+  terminal: "Terminal",
+  messages: "Guestbook",
+  cv: "CV",
+  music: "Now Playing",
+  "cat-nori": "Nori (cat panel)",
+  "cat-way": "Way (cat panel)",
+};
+
+// "pres-ismb-2026" → "Talk · ISMB 2026", "pub-dispa" → "Paper · DISPA", "pdf-kogo2026-poster" → "PDF · kogo2026-poster".
+function sectionLabel(key: string): string {
+  if (SECTION_LABEL[key]) return SECTION_LABEL[key];
+  const rest = (p: string) => key.slice(p.length).replace(/-/g, " ");
+  if (key.startsWith("pres-")) return `Talk · ${rest("pres-").toUpperCase()}`;
+  if (key.startsWith("pub-")) return `Paper · ${rest("pub-").replace(/^\w/, (c) => c.toUpperCase())}`;
+  return key;
+}
+
+const CLICK_LABEL: Record<string, string> = {
+  cv: "CV (Google Drive)",
+  email: "Email",
+  doi: "Paper DOI",
+  arxiv: "arXiv preprint",
+  github: "GitHub",
+  linkedin: "LinkedIn",
+  office: "3D corner",
+};
+function clickLabel(key: string): string {
+  if (CLICK_LABEL[key]) return CLICK_LABEL[key];
+  if (key.startsWith("pdf-")) return `PDF · ${key.slice(4)}`;
+  if (key.startsWith("link-")) return key.slice(5).replace(/-/g, ".");
+  return key;
+}
+
+function fmtDuration(sec: number): string {
+  const s = Math.round(sec);
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ${String(s % 60).padStart(2, "0")}s`;
+  return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
+}
+
+// Per page: how many sessions, average session length, and per section the average time spent
+// by the sessions that visited it (and how many did).
+function dwellStats(sessions: Session[], page: Session["page"]) {
+  const list = sessions.filter((s) => s.page === page);
+  const by = new Map<string, { total: number; n: number }>();
+  for (const s of list) {
+    for (const [k, v] of Object.entries(s.durations ?? {})) {
+      const cur = by.get(k) ?? { total: 0, n: 0 };
+      cur.total += Number(v) || 0;
+      cur.n += 1;
+      by.set(k, cur);
+    }
+  }
+  const sections = [...by.entries()]
+    .map(([key, { total, n }]) => ({ key, label: sectionLabel(key), total, n, avg: n ? total / n : 0 }))
+    .sort((a, b) => b.total - a.total);
+  const timed = list.filter((s) => Number(s.total) > 0);
+  const totalTime = timed.reduce((sum, s) => sum + (Number(s.total) || 0), 0);
+  // Link clicks: total count and how many different visitors clicked.
+  const clickMap = new Map<string, { n: number; visitors: Set<string> }>();
+  for (const s of list) {
+    for (const [k, v] of Object.entries(s.clicks ?? {})) {
+      const cur = clickMap.get(k) ?? { n: 0, visitors: new Set<string>() };
+      cur.n += Number(v) || 0;
+      cur.visitors.add(s.visitorId);
+      clickMap.set(k, cur);
+    }
+  }
+  const clicks = [...clickMap.entries()]
+    .map(([key, { n, visitors }]) => ({ key, label: clickLabel(key), n, visitors: visitors.size }))
+    .sort((a, b) => b.n - a.n);
+  return { count: timed.length, avgSession: timed.length ? totalTime / timed.length : 0, sections, clicks };
+}
+
+function DwellRow({ label, avg, max, n, total }: { label: string; avg: number; max: number; n: number; total: number }) {
+  const pct = max > 0 ? Math.round((avg / max) * 100) : 0;
+  return (
+    <div className="grid grid-cols-[9rem_1fr_4.5rem] items-center gap-3 py-1.5" title={`${n} sessions · ${fmtDuration(total)} in total`}>
+      <span className="font-sans text-sm text-foreground truncate">
+        {label}
+        <span className="text-muted-foreground"> · {n}×</span>
+      </span>
+      <div className="h-2.5 rounded bg-muted overflow-hidden">
+        <div className="h-full bg-primary rounded" style={{ width: `${pct}%` }} />
+      </div>
+      <span className="font-mono text-xs text-muted-foreground text-right tabular-nums">{fmtDuration(avg)}</span>
+    </div>
+  );
+}
+
 // The visitorId stored in this browser's localStorage — i.e. "this device".
 function thisBrowserVisitorId(): string | null {
   try {
@@ -84,6 +201,8 @@ export default function AdminDashboard() {
   const [visits, setVisits] = useState<Visit[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [sessions, setSessions] = useState<Session[] | null>(null);
+  const [sessionsError, setSessionsError] = useState<string | null>(null);
 
   const authorized = Boolean(user && user.email === ADMIN_EMAIL);
 
@@ -110,7 +229,22 @@ export default function AdminDashboard() {
         setError(String(e));
       }
     })();
+    // Time-on-section records load separately, so the visit stats still show if this fails
+    // (e.g. the `sessions` rule hasn't been published in the Firebase console yet).
+    (async () => {
+      try {
+        const snap = await getDocs(query(collection(db, "sessions"), orderBy("ts", "desc"), limit(10000)));
+        setSessions(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Session, "id">) })));
+      } catch (e) {
+        setSessionsError(String(e));
+      }
+    })();
   }, [authorized]);
+
+  const dwell = useMemo(
+    () => (sessions ? { site: dwellStats(sessions, "site"), office: dwellStats(sessions, "office") } : null),
+    [sessions],
+  );
 
   const stats = useMemo(() => {
     if (!visits) return null;
@@ -142,12 +276,17 @@ export default function AdminDashboard() {
   const deleteVisitor = async (visitorId: string) => {
     if (!db || !visits) return;
     const targets = visits.filter((v) => v.visitorId === visitorId);
+    const sessionTargets = (sessions ?? []).filter((s) => s.visitorId === visitorId);
     if (targets.length === 0) return;
     if (!window.confirm(`이 방문자(${visitorId.slice(0, 8)}…)의 방문 기록 ${targets.length}건을 삭제할까요? 되돌릴 수 없습니다.`)) return;
     setDeleting(visitorId);
     try {
-      await Promise.all(targets.map((v) => deleteDoc(doc(db, "visits", v.id))));
+      await Promise.all([
+        ...targets.map((v) => deleteDoc(doc(db, "visits", v.id))),
+        ...sessionTargets.map((s) => deleteDoc(doc(db, "sessions", s.id))),
+      ]);
       setVisits((prev) => (prev ? prev.filter((v) => v.visitorId !== visitorId) : prev));
+      setSessions((prev) => (prev ? prev.filter((s) => s.visitorId !== visitorId) : prev));
     } catch (e) {
       setError(String(e));
     } finally {
@@ -291,6 +430,54 @@ export default function AdminDashboard() {
               <BarRow key={s.label} label={s.label} value={s.value} max={stats.bySection[0]?.value ?? 1} />
             ))}
           </div>
+        </section>
+
+        <section>
+          <h2 className="font-garamond text-2xl text-foreground mb-1">Time Spent</h2>
+          <p className="font-sans text-sm text-muted-foreground mb-5">
+            섹션별로 머문 평균 시간입니다. 막대와 시간은 그 섹션을 본 방문 1회당 평균이고, 「N×」는 그 섹션을 본 횟수입니다.
+            탭이 화면에 보일 때만 세며, 방문자가 탭을 떠날 때 저장됩니다.
+          </p>
+          {sessionsError && (
+            <p className="font-sans text-sm text-muted-foreground">
+              머문 시간 기록을 불러오지 못했습니다. <span className="font-mono">firestore.rules</span>의{" "}
+              <span className="font-mono">sessions</span> 규칙을 Firebase 콘솔에 게시했는지 확인하세요.
+            </p>
+          )}
+          {!sessionsError && !dwell && <p className="font-sans text-sm text-muted-foreground">불러오는 중…</p>}
+          {dwell && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+              {([["site", "Classic site", dwell.site], ["office", "Corner (3D)", dwell.office]] as const).map(([key, title, d]) => (
+                <div key={key}>
+                  <h3 className="font-garamond text-xl text-foreground">{title}</h3>
+                  <p className="font-mono text-xs text-muted-foreground mb-3">
+                    {d.count} sessions · avg {fmtDuration(d.avgSession)} per session
+                  </p>
+                  {d.sections.length === 0 && <p className="text-sm text-muted-foreground">아직 기록이 없습니다.</p>}
+                  {d.sections.map((s) => (
+                    <DwellRow
+                      key={s.key}
+                      label={s.label}
+                      avg={s.avg}
+                      max={Math.max(...d.sections.map((x) => x.avg))}
+                      n={s.n}
+                      total={s.total}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          )}
+          {dwell && (
+            <div className="mt-10">
+              <h3 className="font-garamond text-xl text-foreground">Clicks (classic site)</h3>
+              <p className="font-mono text-xs text-muted-foreground mb-3">CV, PDFs and outside links · count · different visitors</p>
+              {dwell.site.clicks.length === 0 && <p className="text-sm text-muted-foreground">아직 기록이 없습니다.</p>}
+              {dwell.site.clicks.map((c) => (
+                <BarRow key={c.key} label={c.label} value={c.n} max={dwell.site.clicks[0]?.n ?? 1} sub={`${c.visitors} visitors`} />
+              ))}
+            </div>
+          )}
         </section>
 
         <section>

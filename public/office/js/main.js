@@ -4,6 +4,7 @@ import { showSceneError } from './ui.js';
 import { enterOffice } from './lobby.js';
 import { initScene } from './scene.js';
 import './visitors.js';
+import './dwell.js';
 
 // Deep links (#publications, #office, …) skip the lobby and land inside.
 const initial = location.hash.slice(1);
@@ -15,4 +16,4 @@ try {
     showSceneError(err);
 }
 
-if (byId[initial]) enterOffice(initial, { instant: true });
+if (byId[initial] && byId[initial].kind !== 'image') enterOffice(initial, { instant: true });

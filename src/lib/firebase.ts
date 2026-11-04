@@ -20,6 +20,9 @@ export const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL || "yewoonn02@gmail.
 // If Firebase isn't configured yet, the site still works — tracking simply no-ops
 // and the admin page shows a "configure Firebase" message.
 export const firebaseEnabled = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
+// Used by the time-on-section tracker, which writes through the REST API (see analytics.ts).
+export const FIREBASE_PROJECT_ID: string = firebaseConfig.projectId ?? "";
+export const FIREBASE_API_KEY: string = firebaseConfig.apiKey ?? "";
 
 // `app` is exported so the (lazy-loaded) admin page can init firebase/auth on demand,
 // keeping the auth SDK out of the main bundle that normal visitors download.

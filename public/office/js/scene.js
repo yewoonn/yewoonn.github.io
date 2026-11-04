@@ -3,9 +3,9 @@ import { THREE } from './three.js';
 import { OVERVIEW, KEEP_IN_VIEW, CAMERA_BOUNDS, reduceMotion, canHover } from './config.js';
 import { UP, setMaxAnisotropy } from './util.js';
 import { seoulNow, onDaylight } from './clock.js';
-import { skyTexture, calendarTexture } from './textures.js';
+import { skyTexture } from './textures.js';
 import { buildRoom } from './room.js';
-import { state, view, markers, measureLabels, openPanel, closePanel, showCard, hideCard, showSceneError, canvas, panel, tooltip } from './ui.js';
+import { state, view, markers, measureLabels, activate, closePanel, showCard, hideCard, showSceneError, canvas, panel, tooltip } from './ui.js';
 import { exitOffice } from './lobby.js';
 
 async function fontsReady() {
@@ -55,16 +55,17 @@ export async function initScene() {
         return entry;
     }
 
-    const { skyMat, calendarPage, door, lights, cats } = buildRoom({ scene, world, register, entries });
+    const { skyMat, door, lights, cats } = buildRoom({ scene, world, register, entries });
 
     /* ---------- time of day ---------- */
     // Night is a late study session: the room goes dim and cool, and the warm lamps take over.
-    // The ambient light never drops far enough to make the whiteboard or the frames hard to read.
+    // The ambient light stays high enough that the cats' faces and the space under the desk stay readable,
+    // and the warm lamp/mood lights are kept from washing the whole frame orange.
     const LIGHTING = {
         day:   { hemi: 2.0,  sky: 0xffffff, ground: 0xd9ccb6, sun: 2.4,  tint: 0xffffff, lamp: 0,    mood: 0, ceiling: 0xe9eef5, panels: 0xffffff, wallGlow: 0.3 },
         dawn:  { hemi: 1.8,  sky: 0xffffff, ground: 0xd9ccb6, sun: 2.1,  tint: 0xffe6d2, lamp: 0.35, mood: 0, ceiling: 0xe9e6e6, panels: 0xfff3e2, wallGlow: 0.25 },
         dusk:  { hemi: 1.7,  sky: 0xffffff, ground: 0xd9ccb6, sun: 2.0,  tint: 0xffdcc0, lamp: 0.6,  mood: 0, ceiling: 0xe6e0e2, panels: 0xffecd6, wallGlow: 0.25 },
-        night: { hemi: 1.15, sky: 0xa9b9ee, ground: 0x4a4460, sun: 0.35, tint: 0xb9c8ff, lamp: 2.6,  mood: 1, ceiling: 0x2b3450, panels: 0x46507a, wallGlow: 0.05 },
+        night: { hemi: 1.5,  sky: 0xb3c0e8, ground: 0x6b6478, sun: 0.55, tint: 0xc4cfff, lamp: 2.0,  mood: 0.8, ceiling: 0x2b3450, panels: 0x46507a, wallGlow: 0.08 },
     };
     let clockLabel = '';
     setInterval(() => { clockLabel = seoulNow().label; }, 20_000);
@@ -73,9 +74,6 @@ export async function initScene() {
         skyMat.map?.dispose();
         skyMat.map = skyTexture(phase);
         skyMat.needsUpdate = true;
-        calendarPage.material.map?.dispose();
-        calendarPage.material.map = calendarTexture(now);
-        calendarPage.material.needsUpdate = true;
         const L = LIGHTING[phase];
         hemi.intensity = L.hemi;
         hemi.color.set(L.sky);
@@ -101,7 +99,7 @@ export async function initScene() {
     const ndc = new THREE.Vector2();
     const pointer = { nx: 0, ny: 0, sx: 0, sy: 0, cx: 0, cy: 0, over: false, moved: false };
     let drag = null;
-    let hover3D = null, hoverUI = null, glowing = null, cardCat = null, cardTimer = 0;
+    let hover3D = null, hoverUI = null, glowing = null, cardCat = null;
     let needsPick = false;
 
     function pickAt(x, y) {
@@ -135,7 +133,7 @@ export async function initScene() {
             glowing = entry;
             markers.forEach((m) => m.el.classList.toggle('is-hover', entry?.def.id === m.def.id));
         }
-        const pointable = hover3D && hover3D.def.kind !== 'tooltip' && hover3D.def.kind !== 'card' && hover3D.def.id !== state.current?.id;
+        const pointable = hover3D && hover3D.def.kind !== 'tooltip' && hover3D.def.id !== state.current?.id;
         canvas.classList.toggle('hovering', !!pointable);
         // Objects without a dot: the cats show a card with their name and a clip while hovered (and float a
         // few hearts); anything else names itself in the tooltip.
@@ -147,8 +145,9 @@ export async function initScene() {
             cardCat = null;
             hideCard();
         }
-        if (hover3D?.def.kind === 'tooltip') {
-            tooltip.textContent = `Seoul · ${clockLabel} KST`;
+        const named = hover3D?.def.kind === 'image' ? hover3D : null;
+        if (hover3D?.def.kind === 'tooltip' || named) {
+            tooltip.textContent = named ? 'Open the drawing' : `Seoul · ${clockLabel} KST`;
             tooltip.style.transform = `translate(${pointer.cx + 14}px, ${pointer.cy + 16}px)`;
             tooltip.classList.add('show');
         } else {
@@ -199,17 +198,10 @@ export async function initScene() {
         if (dragged) { dragged = false; return; }
         const entry = pickAt(e.clientX, e.clientY);
         const kind = entry?.def.kind;
-        if (kind === 'card') {
-            // a cat: hearts, and on a touch screen (no hover) the card for a moment — never a panel
-            spawnHearts(entry.group);
-            if (!canHover) {
-                showCard(entry.def.id, e.clientX, e.clientY);
-                clearTimeout(cardTimer);
-                cardTimer = setTimeout(hideCard, 2500);
-            }
-        } else if (kind === 'panel') {
+        if (kind === 'card' || kind === 'desktop' || kind === 'image') {
+            if (kind === 'card') spawnHearts(entry.group);
             if (state.current?.id === entry.def.id) return;
-            openPanel(entry.def.id);
+            activate(entry.def.id, markers.find((m) => m.def.id === entry.def.id)?.el || null);
         } else if (kind === 'exit') {
             exitOffice();
         } else if (kind === 'tooltip' && !canHover) {
@@ -218,7 +210,7 @@ export async function initScene() {
             hover3D = entry;
             refreshHover();
             setTimeout(() => { hover3D = null; refreshHover(); }, 1800);
-        } else if (!kind && state.current) {
+        } else if (!kind && state.current && !state.desktop) {
             closePanel();
         }
     });
@@ -241,8 +233,9 @@ export async function initScene() {
 
     function measureRegion() {
         const W = innerWidth, H = innerHeight;
-        if (W <= 820) return { left: 0, right: W, top: 52, bottom: H - (state.current ? panel.offsetHeight : 62) };
-        return { left: 0, right: W - (state.current ? panel.offsetWidth + 12 : 0), top: 64, bottom: H - 72 };
+        const panelOpen = state.current && !state.desktop;
+        if (W <= 820) return { left: 0, right: W, top: 52, bottom: H - (panelOpen ? panel.offsetHeight : 20) };
+        return { left: 0, right: W - (panelOpen ? panel.offsetWidth + 12 : 0), top: 64, bottom: H - 24 };
     }
 
     const fitCam = new THREE.PerspectiveCamera();
@@ -406,12 +399,13 @@ export async function initScene() {
         for (const m of markers) if (!visible.includes(m)) m.line.setAttribute('visibility', 'hidden');
         for (const m of [...visible].sort((a, b) => a.y - b.y)) {
             const { lw: w, lh: h } = m;
+            const side = (W / H < 0.9 && m.def.sideNarrow) || m.side;   // portrait phones may prefer another side
             const minX = cam.region.left + 4, maxX = W - w - 8;
-            let x = m.side === 'right' ? m.x + gap : m.side === 'left' ? m.x - gap - w : m.x - w / 2;
-            let y = m.side === 'top' ? m.y - gap - h : m.y - h / 2;
+            let x = side === 'right' ? m.x + gap : side === 'left' ? m.x - gap - w : m.x - w / 2;
+            let y = side === 'top' ? m.y - gap - h : side === 'bottom' ? m.y + gap : m.y - h / 2;
             // flip to the other side rather than run off screen
-            if (m.side === 'left' && x < minX) x = m.x + gap;
-            if (m.side === 'right' && x > maxX) x = m.x - gap - w;
+            if (side === 'left' && x < minX) x = m.x + gap;
+            if (side === 'right' && x > maxX) x = m.x - gap - w;
             x = THREE.MathUtils.clamp(x, minX, maxX);
             for (let n = 0; n < 12; n++) {
                 const hit = taken.find((b) => b.owner !== m && x < b.x + b.w && b.x < x + w && y < b.y + b.h + 3 && b.y < y + h + 3);
@@ -483,7 +477,7 @@ export async function initScene() {
             refreshHover();
         }
 
-        cats.update(dt, t, camera, reduceMotion);
+        cats.update(dt, t, camera);
         updateHearts(dt);
         const doorGoal = glowing?.def.id === 'door' ? -0.55 : 0;
         door.open += (doorGoal - door.open) * (1 - Math.exp(-dt * 6));

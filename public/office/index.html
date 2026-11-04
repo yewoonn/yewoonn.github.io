@@ -3,20 +3,30 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Yewon Han — walk into my private office. A small 3D room about how I work and who I am: the research on the monitor, the corkboard of how I learned to speak up, the sports I keep starting, a scrapbook of small things, and two cats.">
-    <title>Yewon Han | Private Office</title>
+    <meta name="description" content="Yewon Han — walk into my corner: a small desk, a MacBook with my work on it, two drawings pinned on the wall, and two cats.">
+    <title>Yewon Han | Yewon's Corner</title>
     <!-- Link previews (LinkedIn, Slack, X, KakaoTalk …) -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://yewoonn.github.io/office/">
-    <meta property="og:title" content="Yewon Han — walk into my private office">
-    <meta property="og:description" content="Every academic homepage is a list. This one has a door. Open it: the research roadmap on the whiteboard, DiSPA on the monitor, awards on the wall, and the corner where I train.">
+    <meta property="og:title" content="Yewon Han — walk into my corner">
+    <meta property="og:description" content="Every academic homepage is a list. This one has a door. Open it, sit at the desk, and open the MacBook.">
     <meta property="og:image" content="https://yewoonn.github.io/office/assets/img/og.jpg">
     <meta property="og:image:width" content="1366">
     <meta property="og:image:height" content="768">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Caveat:wght@500;700&family=Georama:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <!-- Start the heavy downloads at once instead of after the module graph: three.js, the Draco decoder, the two cat models. -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/+esm">
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js/+esm">
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/DRACOLoader.js/+esm">
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/geometries/RoundedBoxGeometry.js/+esm">
+    <link rel="preload" as="fetch" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/draco_wasm_wrapper.js" crossorigin>
+    <link rel="preload" as="fetch" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/draco_decoder.wasm" crossorigin>
+    <link rel="preload" as="fetch" href="assets/img/cats/nori.glb" crossorigin>
+    <link rel="preload" as="fetch" href="assets/img/cats/way.glb" crossorigin>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="stylesheet" href="css/office.css?v=1">
 </head>
@@ -35,7 +45,7 @@
     <!-- Top bar -->
     <nav class="topbar">
         <div class="top-left">
-            <a class="brand" href="#" data-action="home">Yewon Han <span>· Private Office</span></a>
+            <a class="brand" href="#" data-action="home">Yewon Han <span>· My little corner</span></a>
             <!-- Live Seoul time; js/clock.js fills it in and uses it to pick the day or night theme. -->
             <button class="clock" id="clock" title="Seoul time — click to switch between day and night">
                 <span class="clock-icon" aria-hidden="true"></span>
@@ -54,7 +64,7 @@
     <section class="lobby" id="lobby" aria-label="Entrance">
         <div class="lobby-row">
             <header class="plate">
-                <p class="eyebrow">Private Office</p>
+                <p class="eyebrow">Yewon's Corner</p>
                 <div class="plate-head">
                     <img src="assets/img/profile.jpg" alt="Portrait of Yewon Han">
                     <div>
@@ -64,12 +74,8 @@
                 </div>
                 <p class="plate-affil"><a href="http://sangsoolim.notion.site" target="_blank" rel="noopener">PRISM Lab</a>, Dongguk University · B.S. in Computer Science</p>
                 <p class="plate-tagline">I build interpretable machine learning models for precision medicine, so that a prediction about a patient comes with a reason a clinician can read.</p>
-                <p class="plate-keywords"><em>Keywords:</em> explainable AI, precision medicine, drug response prediction, biomedical AI</p>
-                <ul class="plate-stats" aria-label="Highlights">
-                    <li><b>ISMB '26</b><span>first-author proceedings paper</span></li>
-                    <li><b>2</b><span>poster excellence awards</span></li>
-                    <li><b>ISCB</b><span>Fellowship, 2026</span></li>
-                </ul>
+                <p class="plate-keywords"><em>Keywords:</em> interpretable machine learning, representation learning, precision medicine, drug response prediction</p>
+                <p class="plate-welcome">Welcome, I’m so glad you came! I filled this little room with the things I love: my research, my two cats, and a few drawings and moments along the way. Feel free to look around.</p>
                 <div class="plate-links">
                     <a href="mailto:yewoonn02@gmail.com">Email</a>
                     <a href="https://drive.google.com/file/d/1ta6kIAYb7hwDXzKqQ4mfRqlANlNm2J5w/view?usp=sharing" target="_blank" rel="noopener">CV</a>
@@ -83,7 +89,7 @@
             <div class="door">
                 <!-- The doorway is a hole in the wall: the 3D office shows through once the leaf swings open. -->
                 <div class="doorway">
-                    <button class="door-leaf" data-action="enter" aria-label="Open the door and enter the office">
+                    <button class="door-leaf" data-action="enter" aria-label="Open the door and step into my corner">
                         <span class="door-sign"><b>Yewon Han</b><small>Come in — it’s open</small></span>
                         <span class="door-inset"></span>
                         <span class="door-knob"></span>
@@ -95,25 +101,80 @@
             <aside class="board" aria-label="Notice board">
                 <p class="eyebrow">Notice board</p>
                 <div class="note">
-                    <h2><span class="dot" aria-hidden="true"></span>Seeking PhD positions in Biomedical AI</h2>
-                    <p>AI for drug discovery, explainable AI, drug response prediction. If I could be a good fit for your group, I’d love to hear from you:
+                    <h2><span class="dot" aria-hidden="true"></span>Seeking MS/PhD positions</h2>
+                    <p>Interpretable machine learning, representation learning, precision medicine. If I could be a good fit for your group, I’d love to hear from you:
                     <a href="mailto:yewoonn02@gmail.com">yewoonn02@gmail.com</a></p>
                 </div>
                 <h3 class="board-sub">Latest news</h3>
                 <ul class="board-news" id="lobby-news"></ul>
-                <h3 class="board-sub board-dir">Inside the office</h3>
-                <div class="board-directory board-dir" id="lobby-directory"></div>
-                <p class="board-credit">Built on <a href="https://github.com/jong980812/walk-in-homepage" target="_blank" rel="noopener">walk-in-homepage</a> by Jongseo Lee (MIT).</p>
+                <h3 class="board-sub">Made with help from</h3>
+                <ul class="board-credits">
+                    <li><a href="https://github.com/jong980812/walk-in-homepage" target="_blank" rel="noopener">walk-in-homepage</a><span>Jongseo Lee · the idea, the lobby and the walk-in room</span></li>
+                    <li><a href="https://github.com/Renovamen/playground-macos" target="_blank" rel="noopener">playground-macos</a><span>Xiaohan Zou · Control Center, Terminal, Messages</span></li>
+                    <li><a href="https://github.com/kishanjograjiya/portfolio_macos-style" target="_blank" rel="noopener">portfolio_macos-style</a><span>Kishan Jograjiya · the MacBook desktop and dock</span></li>
+                    <li><a href="https://threejs.org" target="_blank" rel="noopener">three.js</a><span>the 3D engine</span></li>
+                </ul>
             </aside>
         </div>
         <div class="lobby-floor"></div>
     </section>
 
-    <!-- Section chips: keyboard/mobile-friendly way into every panel -->
-    <p class="hint" id="hint">Click a numbered object to open it · drag to look around</p>
-    <nav class="chips" id="chips" aria-label="Sections">
-        <button class="chip-tour" data-action="tour">Tour →</button>
-    </nav>
+    <!-- Picture viewer: a drawing from the corkboard, full size, nothing else -->
+    <div id="viewer" class="viewer" hidden aria-hidden="true" role="dialog" aria-label="Drawing">
+        <button class="viewer-close" type="button" aria-label="Close">×</button>
+        <img alt="">
+    </div>
+
+    <!-- The MacBook desktop, after macOS: menu bar, welcome text, folders top-left, windows, dock -->
+    <section id="desktop" class="desktop" hidden aria-hidden="true" role="dialog" aria-label="Desktop">
+        <nav class="dt-bar" aria-label="Menu bar">
+            <div class="dt-bar-left">
+                <span class="dt-bar-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M5 4.2c0-.6.7-1 1.2-.6l3.3 2.6c.8-.2 1.6-.3 2.5-.3s1.7.1 2.5.3l3.3-2.6c.5-.4 1.2 0 1.2.6v4.6c1 1.3 1.5 2.8 1.5 4.4 0 4.4-3.8 7.8-8.5 7.8S3.5 17.6 3.5 13.2c0-1.6.5-3.1 1.5-4.4V4.2zm4.2 8.3a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zm5.6 0a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM12 16c-.8 0-1.5-.4-1.9-1l.9-.5c.2.3.6.5 1 .5s.8-.2 1-.5l.9.5c-.4.6-1.1 1-1.9 1z"/></svg>
+                </span>
+                <b class="dt-bar-name">Yewon's Corner</b>
+                <ul class="dt-bar-links">
+                    <li><button type="button" data-open="finder" data-folder="about">About</button></li>
+                    <li><button type="button" data-open="finder" data-folder="cats">Cats</button></li>
+                    <li><button type="button" data-open="contact">Contact</button></li>
+                    <li><button type="button" data-open="cv">CV</button></li>
+                </ul>
+            </div>
+            <div class="dt-bar-right">
+                <ul class="dt-bar-icons">
+                    <li><span class="dt-ico" id="dt-wifi" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 19.5 9.6 17a3.3 3.3 0 0 1 4.8 0L12 19.5zm-4.4-4.6-1.9-2a8.6 8.6 0 0 1 12.6 0l-1.9 2a5.9 5.9 0 0 0-8.8 0zm-3.9-4L1.8 8.9a14 14 0 0 1 20.4 0l-1.9 2a11.3 11.3 0 0 0-16.6 0z"/></svg></span></li>
+                    <li><button type="button" class="dt-ico" data-open="finder" aria-label="Open Finder"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></li>
+                    <li><button type="button" class="dt-ico" data-open="finder" data-folder="about" aria-label="About me"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="3" fill="currentColor"/><path d="M6.5 18.5c1.2-2.3 3.2-3.5 5.5-3.5s4.3 1.2 5.5 3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></li>
+                    <li><button type="button" class="dt-ico" data-dt="theme" aria-label="Switch day and night"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 1 0 0 18V3z"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></li>
+                    <li><button type="button" class="dt-ico" id="dt-cc-btn" data-dt="cc" aria-label="Control Center" aria-expanded="false" aria-controls="dt-cc"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="6" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8" cy="7.5" r="2" fill="currentColor"/><rect x="3" y="13.5" width="18" height="6" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="16.5" r="2" fill="currentColor"/></svg></button></li>
+                </ul>
+                <time class="dt-bar-clock" id="dt-clock"></time>
+                <button class="dt-room" type="button" data-dt="room">← Back to room</button>
+            </div>
+        </nav>
+        <!-- Control Center, after playground-macos (MIT): toggles, brightness and sound, the song -->
+        <div class="dt-cc" id="dt-cc" hidden role="dialog" aria-label="Control Center">
+            <div class="cc-grid cc-net">
+                <button type="button" class="cc-row" data-cc="wifi" aria-pressed="true"><span class="cc-btn"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 19.5 9.6 17a3.3 3.3 0 0 1 4.8 0L12 19.5zm-4.4-4.6-1.9-2a8.6 8.6 0 0 1 12.6 0l-1.9 2a5.9 5.9 0 0 0-8.8 0zm-3.9-4L1.8 8.9a14 14 0 0 1 20.4 0l-1.9 2a11.3 11.3 0 0 0-16.6 0z"/></svg></span><span><b>Wi-Fi</b><small data-on="Home" data-off="Off">Home</small></span></button>
+                <button type="button" class="cc-row" data-cc="bluetooth" aria-pressed="true"><span class="cc-btn"><svg viewBox="0 0 24 24"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></span><span><b>Bluetooth</b><small data-on="On" data-off="Off">On</small></span></button>
+                <button type="button" class="cc-row" data-cc="airdrop" aria-pressed="true"><span class="cc-btn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 19a10 10 0 0 1 0-14M19 5a10 10 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><b>AirDrop</b><small data-on="Contacts Only" data-off="Off">Contacts Only</small></span></button>
+            </div>
+            <button type="button" class="cc-grid cc-theme" data-dt="theme"><span class="cc-btn"><svg class="cc-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><svg class="cc-moon" viewBox="0 0 24 24"><path fill="currentColor" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></span><b class="cc-theme-label">Light Mode</b></button>
+            <div class="cc-grid cc-small"><span class="cc-ico"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 10h2M10 10h2M14 10h2M18 10h0M7 14h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M12 2v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><small>Keyboard Brightness</small></div>
+            <button type="button" class="cc-grid cc-small" data-cc="fullscreen"><span class="cc-ico"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><small data-on="Exit Fullscreen" data-off="Enter Fullscreen">Enter Fullscreen</small></button>
+            <div class="cc-grid cc-slider"><b>Display</b><label class="cc-range"><span class="cc-range-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><input type="range" min="10" max="100" value="100" data-cc="brightness" aria-label="Display brightness"></label></div>
+            <div class="cc-grid cc-slider"><b>Sound</b><label class="cc-range"><span class="cc-range-ico"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a9 9 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><input type="range" min="0" max="100" value="70" data-cc="volume" aria-label="Sound volume"></label></div>
+            <div class="cc-grid cc-music"><span class="cc-cover"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 18.5a3 3 0 1 1-2-2.8V6l11-2v11.5a3 3 0 1 1-2-2.8V8.3L9 9.6z"/></svg></span><span class="cc-music-text"><b class="cc-title"></b><small class="cc-artist"></small></span><button type="button" class="cc-play" data-cc="play" aria-label="Play" aria-pressed="false"><svg class="cc-play-ico" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.5v15l12-7.5z"/></svg><svg class="cc-pause-ico" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4.5h4v15H6zM14 4.5h4v15h-4z"/></svg></button></div>
+        </div>
+        <div class="dt-dim" aria-hidden="true"></div>
+        <div class="dt-welcome" aria-hidden="true">
+            <p class="dt-welcome-sub" data-text="Hey, I'm Yewon! Welcome to my"></p>
+            <h1 class="dt-welcome-title" data-text="MacBook"></h1>
+        </div>
+        <div class="dt-folders" role="list" aria-label="Folders on the desktop"></div>
+        <div class="dt-windows"></div>
+        <nav class="dt-dock" aria-label="Dock"></nav>
+    </section>
 
     <!-- Detail panel -->
     <aside class="panel" id="panel" aria-hidden="true" aria-labelledby="panel-title">
@@ -125,11 +186,6 @@
             <button class="panel-close" data-action="close" aria-label="Close panel">×</button>
         </div>
         <div class="panel-body" id="panel-body"></div>
-        <div class="panel-foot">
-            <button class="foot-btn" data-action="prev" id="foot-prev"></button>
-            <span class="foot-count" id="foot-count"></span>
-            <button class="foot-btn next" data-action="next" id="foot-next"></button>
-        </div>
     </aside>
 
     <p class="scene-error" id="scene-error" role="alert" hidden></p>
@@ -141,11 +197,11 @@
     <!-- ================= Panel content ================= -->
 
     <template id="tpl-about">
-        <p>I am an undergraduate researcher in <strong>Biomedical AI</strong> at
+        <p>I am an undergraduate researcher at
         <a href="http://sangsoolim.notion.site" target="_blank" rel="noopener"><strong>PRISM Lab</strong></a>,
         Dongguk University, advised by <strong>Dr. Sangsoo Lim</strong>. I build interpretable machine learning
-        models for precision medicine, and I am currently <strong>seeking PhD positions</strong> in Biomedical AI,
-        AI for drug discovery and Explainable AI.</p>
+        models for precision medicine, and I am currently <strong>seeking MS/PhD positions</strong> in interpretable
+        machine learning, representation learning and precision medicine.</p>
 
         <p>My work centres on <strong>DiSPA</strong>, a first-author project accepted to the ISMB 2026 Proceedings
         Track. It predicts drug response by modelling how drug substructures interact with pathway-level cellular
@@ -158,8 +214,9 @@
 
         <h3 class="p-sub">Education &amp; experience</h3>
         <ul class="timeline">
-            <li><b>B.S. in Computer Science Engineering</b><span>Dongguk University, Seoul · 2022 – 2026 · GPA 4.3/4.5 (major 4.34/4.5)</span></li>
-            <li><b>Undergraduate Research Assistant, PRISM Lab</b><span>Precision Research in Smart Medicine · Dongguk University · 2024.3 – 2026.8</span></li>
+            <li><b>B.S. in Computer Science and Engineering</b><span>Dongguk University, Seoul · Aug 2026 · GPA 4.3/4.5 (major 4.34/4.5) · summa cum laude</span></li>
+            <li><b>Undergraduate Research Assistant, PRISM Lab</b><span>Precision Research in Smart Medicine · Dongguk University · 2024.3 – present</span></li>
+            <li><b>GNN-based atomic energy &amp; force prediction</b><span>2024 Samsung AI Challenge · edge-variant graph filters in a machine-learning force field · top 10% of 100+ teams</span></li>
             <li><b>AI Engineer Intern, Lawchat</b><span>Seoul · 2025.8 – 2025.12 · case-law retrieval for an LLM-powered legal assistant</span></li>
         </ul>
     </template>
@@ -169,125 +226,14 @@
 
 
 
-    <template id="tpl-mentoring">
-        <p class="p-lead">Explaining a model to a reviewer and explaining a loop to a twelve-year-old are the
-        same job. The corkboard keeps three kinds of it.</p>
-        <h3 class="p-sub">IT Mentoring Club</h3>
-        <ul class="timeline">
-            <li><b>President &amp; Mentor, HI-SW IT Mentoring Club</b><span>2024 – 2026 · portfolio-website and ML workshops · taught Entry-based coding and Google Slides to special-needs classes for 1.5 years</span></li>
-        </ul>
-        <h3 class="p-sub">Presentation Club</h3>
-        <ul class="timeline">
-            <li><b>Executive Member, PTSTAR</b><span>2025 – 2026 · intercollegiate presentation club · co-presented to 100+ attendees at an interclub competition (Excellence Award) · built an interactive peer-feedback format</span></li>
-        </ul>
-        <h3 class="p-sub">Research Presentation</h3>
-        <ul class="timeline">
-            <li><b>Oral talks on DiSPA</b><span>ISMB 2026 (Washington, D.C.) · KCC 2026 (Top Conference Session, Jeju) · BIOINFO / ISCB-Asia 2026 (Highlight Track, Seoul, Nov 18)</span></li>
-            <li><b>Posters</b><span>KOGO 2026 and KCC 2025, both with Excellence Awards · RECOMB 2025</span></li>
-        </ul>
-        <div data-gallery="teaching" data-empty="Photos from workshops, classes and talks are on their way."></div>
-        <p class="p-note">Slides and posters are linked from the Research panel.</p>
-    </template>
-
-    <template id="tpl-research">
-        <div class="ri">
-            <span class="ri-num">01</span>
-            <h3>Explainable AI</h3>
-            <p>Models you can read. Every prediction ships with its attention map: which drug substructure
-            engaged which pathway, and why that changes from one cell line to the next.</p>
-        </div>
-        <div class="ri">
-            <span class="ri-num">02</span>
-            <h3>Drug Response Prediction</h3>
-            <p>DiSPA tokenizes 1,692 genes into 94 KEGG pathways and models context-dependent
-            substructure–pathway interactions with dual-view differential cross-attention.</p>
-        </div>
-        <div class="ri ri-next">
-            <span class="ri-num">03</span>
-            <h3>Precision Medicine</h3>
-            <p>Treatment-sensitivity predictions a clinician could act on, extended from cell lines to
-            single-cell and spatial transcriptomics. This is the PhD I am looking for.</p>
-        </div>
-        <p class="p-note">Interpretability is the means; the end is a decision about a patient.
-        <a href="https://doi.org/10.1093/bioinformatics/btag272" target="_blank" rel="noopener">DiSPA</a>
-        (Bioinformatics, ISMB 2026) achieved the lowest RMSE across all four evaluation settings while keeping
-        its attention readable at the pathway level.</p>
-        <h3 class="p-sub">Papers</h3>
-
-        <article class="pub pub-featured">
-            <img class="pub-figure" src="assets/img/dispa_overview.png" alt="DiSPA overview figure" loading="lazy">
-            <h3>DiSPA: Differential Substructure-Pathway Attention for Drug Response Prediction</h3>
-            <p class="pub-authors"><b>Han Y.</b>, Kim S., Jeong E., Lee S., Yun S., Lim S.</p>
-            <p class="pub-venue"><span class="chip chip-venue">Bioinformatics · ISMB 2026 Proceedings</span><span class="chip chip-spotlight">Oral · ~16% acceptance</span></p>
-            <p class="pub-links">
-                <a href="https://doi.org/10.1093/bioinformatics/btag272" target="_blank" rel="noopener">Paper</a>
-                <a href="/presentations/ismb2026-slides.pdf" target="_blank" rel="noopener">Slides</a>
-                <a href="/#publications">Classic site ↗</a>
-            </p>
-        </article>
-
-        <article class="pub">
-            <div class="pub-thumb pub-thumb-empty" aria-hidden="true">KCC '25</div>
-            <div>
-                <h3>A Pathway-Aware Bidirectional Cross Attention Framework for Drug Response Prediction</h3>
-                <p class="pub-authors"><b>Han Y.</b>†, Lee S.†, Lee S., Lim S. &nbsp;·&nbsp; † equal contribution</p>
-                <p class="pub-venue"><span class="chip chip-venue">Korea Computer Congress 2025</span><span class="chip chip-highlight">Excellence Award · poster</span></p>
-                <p class="pub-links">
-                    <a href="/presentations/kcc2025-paper.pdf" target="_blank" rel="noopener">Paper</a>
-                    <a href="/presentations/kcc2025-poster.pdf" target="_blank" rel="noopener">Poster</a>
-                </p>
-            </div>
-        </article>
-
-        <h3 class="p-sub">Talks &amp; posters on DiSPA</h3>
-        <ul class="plain-list">
-            <li><b>BIOINFO / GIW / ISCB-Asia 2026 · Seoul</b><span>Oral, Highlight Track (~8% selection) · Nov 18, 2026 <span class="chip chip-spotlight">upcoming</span></span></li>
-            <li><b>ISMB 2026 · Washington, D.C.</b><span>Oral, Bioinformatics Proceedings Track · Jul 15, 2026 · <a href="/presentations/ismb2026-slides.pdf" target="_blank" rel="noopener">Slides</a></span></li>
-            <li><b>KCC 2026 · Jeju</b><span>Oral, Top Conference Session · Jun 24, 2026 · <a href="/presentations/kcc2026-slides.pdf" target="_blank" rel="noopener">Slides</a></span></li>
-            <li><b>KOGO 2026 · Hongcheon</b><span>Poster, Excellence Award · Feb 6, 2026 · <a href="/presentations/kogo2026-poster.pdf" target="_blank" rel="noopener">Poster</a></span></li>
-            <li><b>KCC 2025 · Jeju</b><span>Poster, Excellence Award · Jul 4, 2025 · <a href="/presentations/kcc2025-poster.pdf" target="_blank" rel="noopener">Poster</a></span></li>
-            <li><b>RECOMB 2025 · Seoul</b><span>Poster · Apr 26, 2025 · <a href="/presentations/recomb2025-poster.pdf" target="_blank" rel="noopener">Poster</a></span></li>
-        </ul>
-
-        <h3 class="p-sub">Patents &amp; software</h3>
-        <ul class="plain-list">
-            <li><b>A Drug Response Prediction Framework Using Bidirectional Cross-Attention Based on Biological Pathways</b><span>Software Registration No. C-2025-040208 · Korea Copyright Commission · 2025</span></li>
-            <li><b>System and Method for Predicting Olfactory Characteristics of Odor Mixture Data</b><span>Korean Patent Application (pending) No. 10-2025-0003146 · 2025</span></li>
-            <li><b>Screen Reader-based Kiosk to Improve Accessibility for the Visually Impaired</b><span>Korean Patent Application (pending) No. 10-2025-0028145 · 2025</span></li>
-        </ul>
-    </template>
-
-    <!-- Recognition is rendered from js/recognition.js (see ui.js). -->
-    <template id="tpl-recognition"></template>
-
-    <!-- News is rendered from js/news.js (see ui.js); the lobby notice board reads the same list. -->
-    <template id="tpl-news"></template>
 
 
 
 
-    <template id="tpl-movement">
-        <p class="p-lead">Training is how I reset between experiments. The mat, the dumbbells and the running
-        shoes in the corner are not props.</p>
-        <div data-gallery="exercise" data-empty="Training photos are on their way."></div>
-    </template>
 
-    <template id="tpl-contact">
-        <p class="p-lead">Whether it's about PhD opportunities, research collaboration, or just to say hi —
-        my inbox is always open.</p>
-        <ul class="contact-list">
-            <li><span>Email</span><a href="mailto:yewoonn02@gmail.com">yewoonn02@gmail.com</a></li>
-            <li><span>GitHub</span><a href="https://github.com/yewoonn" target="_blank" rel="noopener">github.com/yewoonn</a></li>
-            <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/han-yewon" target="_blank" rel="noopener">han-yewon</a></li>
-            <li><span>Lab</span><a href="http://sangsoolim.notion.site" target="_blank" rel="noopener">PRISM Lab, Dongguk University</a></li>
-        </ul>
-        <div class="contact-actions">
-            <a class="btn btn-primary" href="mailto:yewoonn02@gmail.com">Email Me</a>
-            <a class="btn btn-ghost" href="https://drive.google.com/file/d/1ta6kIAYb7hwDXzKqQ4mfRqlANlNm2J5w/view?usp=sharing" target="_blank" rel="noopener">Download CV</a>
-        </div>
-        <p class="p-note">I am always open to collaboration and discussion on Biomedical AI, AI for drug discovery,
-        Explainable AI, drug response prediction and computational biology.</p>
-    </template>
+
+
+
 
     <script>
         // If the 3D module never starts (very old browser, blocked CDN), say so instead of showing an empty page.

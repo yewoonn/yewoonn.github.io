@@ -3,7 +3,7 @@ import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
 import profilePhoto from "@/imports/Yewon.jpg";
 import overviewPDF from "@/imports/DiSPA_Overview.png";
 import dreamOverview from "@/imports/DREAM_Overview.png";
-import { logVisit, markOwner } from "@/lib/analytics";
+import { logVisit, markOwner, startDwell, trackSection } from "@/lib/analytics";
 
 // Lazy-loaded so the admin bundle (incl. firebase/auth) isn't shipped to normal visitors.
 const AdminDashboard = lazy(() => import("@/app/components/AdminDashboard"));
@@ -41,6 +41,7 @@ type Presentation = {
   about?: string;       // 1–3 sentences about the venue / what happened there
   title?: string;       // title of the presented work (defaults to the DiSPA paper title)
   paper?: { label: string; href: string }; // accompanying paper, if any
+  photo?: { src: string; caption: string };  // a photo from the day (files live in public/office/assets/img/voice/)
 };
 
 // One-line summary used in the publication detail page and award box.
@@ -76,6 +77,7 @@ const PUBLICATIONS = [
       },
       {
         date: "Jul 15, 2026", kind: "Oral", venue: "ISMB 2026", session: "Bioinformatics Proceedings Track", note: "~16% acceptance", location: "Washington, D.C.", award: null, pdf: "/presentations/ismb2026-slides.pdf",
+        photo: { src: "/office/assets/img/voice/ismb.jpg", caption: "Presenting DiSPA at ISMB 2026, Washington, D.C.: my first talk in English" },
         fullName: "Intelligent Systems for Molecular Biology 2026",
         url: "https://www.iscb.org/ismb2026/home",
         about: "The flagship annual conference of the International Society for Computational Biology (ISCB). DiSPA was accepted to the Bioinformatics Proceedings Track (~16% acceptance rate), published in Bioinformatics, and presented as an oral talk.",
@@ -83,18 +85,21 @@ const PUBLICATIONS = [
       },
       {
         date: "Jun 24, 2026", kind: "Oral", venue: "KCC 2026", session: "Top Conference Session", location: "Jeju", award: null, pdf: "/presentations/kcc2026-slides.pdf",
+        photo: { src: "/office/assets/img/voice/kcc2026.jpg", caption: "Presenting DiSPA in the Top Conference Session at KCC 2026, Jeju" },
         fullName: "Korea Computer Congress 2026",
         url: "https://www.kiise.or.kr/conference/kcc/2026/",
         about: "The annual conference of the Korean Institute of Information Scientists and Engineers (KIISE). DiSPA was presented in the Top Conference Session, which showcases work published at top-tier international venues.",
       },
       {
         date: "Feb 06, 2026", kind: "Poster", venue: "KOGO 2026", location: "Hongcheon", award: "🎉 Excellence Award", pdf: "/presentations/kogo2026-poster.pdf",
+        photo: { src: "/office/assets/img/voice/kogo2026.jpg", caption: "Receiving the Excellence Award for poster presentation at KOGO 2026, Hongcheon" },
         fullName: "The 22nd KOGO Winter Symposium",
         url: "https://www.kogo.or.kr/html/",
         about: "Winter symposium of the Korean Genome Organization (KOGO). The DiSPA poster received the Excellence Award for poster presentation.",
       },
       {
         date: "Jul 04, 2025", kind: "Poster", venue: "KCC 2025", location: "Jeju", award: "🎉 Excellence Award", pdf: "/presentations/kcc2025-poster.pdf",
+        photo: { src: "/office/assets/img/voice/conference2.jpg", caption: "Explaining the poster at KCC 2025, Jeju" },
         fullName: "Korea Computer Congress 2025",
         url: "https://www.kiise.or.kr/conference/kcc/2025/",
         title: "A Pathway-Aware Bidirectional Cross Attention Framework for Drug Response Prediction",
@@ -103,6 +108,7 @@ const PUBLICATIONS = [
       },
       {
         date: "Apr 26, 2025", kind: "Poster", venue: "RECOMB 2025", location: "Seoul", award: null, pdf: "/presentations/recomb2025-poster.pdf",
+        photo: { src: "/office/assets/img/voice/conference.jpg", caption: "My first poster, at RECOMB 2025, Seoul" },
         fullName: "The 29th International Conference on Research in Computational Molecular Biology",
         url: "https://recomb.org/recomb2025/",
         about: "RECOMB is a leading international conference in computational biology. The first poster presentation of this work.",
@@ -159,7 +165,7 @@ const NEWS: NewsItem[] = [
     link: { label: "ISMB 2026", href: "https://www.iscb.org/ismb2026/home" },
   },
   {
-    date: "Feb 05, 2026",
+    date: "Feb 06, 2026",
     text: "💬 Presented our research at KOGO 2026 as a poster presentation in Hongcheon, Korea.",
     link: { label: "KOGO 2026", href: "https://www.kogo.or.kr/html/" },
   },
@@ -169,7 +175,7 @@ const NEWS: NewsItem[] = [
     link: { label: "KCC 2025", href: "https://www.kiise.or.kr/conference/kcc/2025/" },
   },
   {
-    date: "Apr 27, 2025",
+    date: "Apr 26, 2025",
     text: "💬 Presented our research at RECOMB 2025 as a poster presentation in Seoul, Korea.",
     link: { label: "RECOMB 2025", href: "https://recomb.org/recomb2025/" },
   },
@@ -242,8 +248,8 @@ function AboutSection() {
           </div>
 
           <p className="text-base leading-relaxed font-sans text-foreground">
-            I am an undergraduate researcher in Biomedical AI, passionate about developing interpretable
-            machine learning models for precision medicine.
+            I am an undergraduate researcher passionate about interpretable machine learning and
+            representation learning for precision medicine.
           </p>
 
           <p className="text-base leading-relaxed font-sans text-foreground">
@@ -267,11 +273,11 @@ function AboutSection() {
       </div>
 
       <p className="text-base leading-relaxed font-sans text-foreground">
-        I am currently seeking PhD opportunities in Biomedical AI, AI for drug discovery, and Explainable AI.
+        I am currently seeking MS/PhD opportunities in interpretable machine learning, representation learning, and precision medicine.
         Through future research, I hope to help bridge the gap between powerful deep learning models and
         clinically meaningful precision medicine. I would be glad to connect with researchers, students,
-        and mentors who share interests in Biomedical AI, AI for drug discovery, Explainable AI,
-        drug response prediction, or computational biology.{" "}
+        and mentors who share interests in interpretable machine learning, representation learning,
+        precision medicine, drug response prediction, or computational biology.{" "}
         <a href="mailto:yewoonn02@gmail.com" className="text-primary hover:underline underline-offset-2">
           Get in touch.
         </a>
@@ -373,6 +379,7 @@ function presentationResources(p: Presentation): string[] {
   const out: string[] = [];
   if (p.paper) out.push("Paper");
   if (p.pdf) out.push(p.kind === "Poster" ? "Poster" : "Slides");
+  if (p.photo) out.push("Photo");
   return out;
 }
 
@@ -385,8 +392,21 @@ function PresentationsSection({ onSelect }: { onSelect: (p: Presentation) => voi
           <button
             key={i}
             onClick={() => onSelect(pres)}
-            className="group block text-left p-5 border border-border rounded-lg hover:border-foreground/40 hover:shadow-sm transition-all duration-200"
+            className="group flex flex-col justify-start text-left p-5 border border-border rounded-lg hover:border-foreground/40 hover:shadow-sm transition-all duration-200"
           >
+            {pres.photo ? (
+              <img
+                src={pres.photo.src}
+                alt=""
+                loading="lazy"
+                className="w-full aspect-[16/9] object-cover rounded mb-4 border border-border/40"
+              />
+            ) : (
+              // Placeholder of the same size, so cards without a photo line up with the rest.
+              <div className="w-full aspect-[16/9] rounded mb-4 border border-dashed border-border flex items-center justify-center bg-muted/40">
+                <span className="font-garamond italic text-xl text-muted-foreground">Coming soon!</span>
+              </div>
+            )}
             <div className="flex items-start justify-between gap-2 mb-2">
               <span className="font-mono text-xs text-muted-foreground">{pres.date}</span>
               {pres.award && (
@@ -438,6 +458,12 @@ function PresentationDetailSection({ presentation, onBack }: { presentation: Pre
       </div>
 
       <div className="space-y-8">
+        {p.photo && (
+          <figure>
+            <img src={p.photo.src} alt={p.photo.caption} className="w-full rounded-lg border border-border/40" />
+            <figcaption className="mt-2 text-xs font-sans text-muted-foreground">{p.photo.caption}</figcaption>
+          </figure>
+        )}
         <section>
           <h2 className="font-garamond text-2xl text-foreground mb-3">Presentation</h2>
           <p className="font-garamond text-lg text-foreground leading-snug">{title}</p>
@@ -518,20 +544,20 @@ function VitaeSection() {
     {
       heading: "Research Interests",
       items: [
-        { period: "", title: "Biomedical AI · AI for Drug Discovery · Explainable AI", detail: "" },
+        { period: "", title: "Interpretable Machine Learning · Representation Learning · Precision Medicine", detail: "" },
       ],
     },
     {
       heading: "Education",
       items: [
-        { period: "2022–2026", title: "B.S. in Computer Science Engineering", detail: "Dongguk University, Seoul, Korea · GPA 4.3/4.5 (Major 4.34/4.5)" },
+        { period: "Aug 2026", title: "B.S. in Computer Science and Engineering", detail: "Dongguk University, Seoul, Korea · GPA 4.3/4.5 (Major 4.34/4.5) · Summa cum laude" },
       ],
     },
     {
       heading: "Research Experience",
       items: [
         {
-          period: "Mar 2024–Aug 2026",
+          period: "Mar 2024–Present",
           title: "Undergraduate Research Assistant, PRISM Lab",
           detail: "Precision Research in Smart Medicine (PRISM) Lab, Dongguk University, Seoul, Korea · Advisor: Dr. Sangsoo Lim",
           projects: [
@@ -597,7 +623,7 @@ function VitaeSection() {
     {
       heading: "Leadership & Outreach",
       items: [
-        { period: "2024–2026", title: "President & Mentor, HI-SW IT Mentoring Club", detail: "Led portfolio-website and ML workshops; taught Entry-based coding and Google Slides to special-needs classes for 1.5 years; received the Best Mentor Award." },
+        { period: "2024–2026", title: "President & Mentor, HI-SW Volunteer Corps (IT Mentoring Club)", detail: "Led a 60+ member club; standardized teaching materials and established a shared repository, increasing the proportion of editable, reusable materials from 56% to 88%. Delivered IT mentoring across three schools, including 1.5 years of special education instruction and data analysis classes for high school seniors; received the Best Mentor Award." },
         { period: "2025–2026", title: "Executive Member, PTSTAR (Intercollegiate Presentation Club)", detail: "Co-presented to 100+ attendees at an interclub competition (Excellence Award); developed an interactive peer-feedback website integrated into the club's curriculum and delivered a one-hour workshop on presentation development and slide design." },
       ],
     },
@@ -837,7 +863,17 @@ export default function App() {
     }
     const entry = window.location.hash.slice(1) || "about";
     logVisit(entry);
+    startDwell();
   }, []);
+
+  // Time-on-section: tell the tracker which section is on screen (nothing while on the admin page).
+  // Detail pages say which paper or talk: "pub-<title start>" / "pres-<venue>".
+  useEffect(() => {
+    let key: string = activeSection;
+    if (activeSection === "publication-detail" && selectedPublication) key = "pub-" + selectedPublication.title.split(/[:(]/)[0].trim().slice(0, 30);
+    if (activeSection === "presentation-detail" && selectedPresentation) key = "pres-" + selectedPresentation.venue;
+    trackSection(isAdmin ? "" : key);
+  }, [activeSection, isAdmin, selectedPublication, selectedPresentation]);
 
   if (isAdmin) {
     return (
@@ -883,9 +919,9 @@ export default function App() {
             <a
               href={OFFICE_URL}
               className="text-sm font-sans tracking-wide text-muted-foreground hover:text-foreground transition-colors duration-150"
-              title="Walk into my office (3D)"
+              title="Walk into my corner (3D)"
             >
-              office
+              my corner
             </a>
             <span className="text-muted-foreground/30">|</span>
             <a

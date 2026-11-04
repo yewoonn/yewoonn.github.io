@@ -27,6 +27,41 @@ service cloud.firestore {
                   && request.auth.token.email == 'yewoonn02@gmail.com';
     }
 
+    match /guestbook/{id} {
+      // The office page's guestbook (Messages window). Anyone may read the notes and leave one —
+      // only with these fields, short, and never edit it afterwards. The owner may delete (moderation).
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasOnly(['name', 'text', 'date', 'ts'])
+                    && request.resource.data.name is string && request.resource.data.name.size() <= 40
+                    && request.resource.data.text is string && request.resource.data.text.size() > 0
+                    && request.resource.data.text.size() <= 500
+                    && request.resource.data.date is string
+                    && request.resource.data.ts == request.time;
+      allow update: if false;
+      allow delete: if request.auth != null
+                    && request.auth.token.email == 'yewoonn02@gmail.com';
+    }
+
+    match /sessions/{id} {
+      // Time spent on each section, one document each time a visitor's tab is hidden
+      // (src/lib/analytics.ts for the classic site, public/office/js/dwell.js for the office).
+      // Anyone may add one, only with these fields and sane sizes; never edit. Only the admin reads/deletes.
+      allow create: if request.resource.data.keys().hasOnly(['ts', 'date', 'visitorId', 'page', 'total', 'durations', 'clicks'])
+                    && request.resource.data.ts is timestamp
+                    && request.resource.data.date is string && request.resource.data.date.size() == 10
+                    && request.resource.data.visitorId is string && request.resource.data.visitorId.size() <= 64
+                    && request.resource.data.page in ['site', 'office']
+                    && request.resource.data.total is int
+                    && request.resource.data.total >= 0 && request.resource.data.total <= 86400
+                    && request.resource.data.durations is map
+                    && request.resource.data.durations.size() <= 40
+                    && (!('clicks' in request.resource.data)
+                        || (request.resource.data.clicks is map && request.resource.data.clicks.size() <= 40));
+      allow update: if false;
+      allow read, delete: if request.auth != null
+                          && request.auth.token.email == 'yewoonn02@gmail.com';
+    }
+
     // Everything else stays locked down.
     match /{document=**} {
       allow read, write: if false;

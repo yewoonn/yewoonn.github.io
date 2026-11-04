@@ -9,3 +9,6 @@ CLAUDE.md
 
 # Source photos/videos/models for the office cats (web copies live in public/office/assets/img/cats/)
 src/imports/cats-originals/
+
+# Copyrighted song for the Control Center player: kept local, never published
+public/office/assets/audio/track.mp3
