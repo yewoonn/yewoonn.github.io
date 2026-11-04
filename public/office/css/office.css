@@ -1348,6 +1348,10 @@ body[data-theme="night"] .cc-theme .cc-sun { display: none; }
     .dt-folder-icon { width: 60px; height: 48px; }
     .dt-win, .dt-win.is-zoomed { left: 6px !important; right: 6px; top: 42px !important; bottom: 92px; width: auto !important; height: auto !important; max-width: none; max-height: none; translate: 0 0 !important; min-width: 0; }
     .dt-win-head { cursor: default; padding: 10px 12px; }
+    /* Now Playing stays a compact card at the bottom (above the dock), so Control Center remains visible */
+    .dt-music, .dt-music.is-zoomed { top: auto !important; }
+    /* the dock fits a phone without scrolling: the decorative Trash tile is dropped */
+    .dt-dock-item[data-ico="trash"] { display: none; }
     .dt-side { width: 130px; padding: 12px 6px; }
     .dt-side button { font-size: 12.5px; padding: 6px 8px; }
     .dt-content { padding: 14px 14px 22px; }
