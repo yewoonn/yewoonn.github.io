@@ -1,4 +1,4 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
 import profilePhoto from "@/imports/Yewon.jpg";
 import overviewPDF from "@/imports/DiSPA_Overview.png";
@@ -24,6 +24,7 @@ const NAV_LINKS: { id: Section; label: string }[] = [
 
 // The walk-in 3D office is a separate static page in `public/office/` (served at /office/).
 const OFFICE_URL = "/office/";
+const CV_URL = "https://drive.google.com/file/d/1ta6kIAYb7hwDXzKqQ4mfRqlANlNm2J5w/view?usp=sharing";
 
 // Slides/posters live in `public/presentations/` and are linked as `/presentations/<file>.pdf`.
 type Presentation = {
@@ -500,7 +501,7 @@ function NewsSection() {
   return (
     <div className="space-y-0">
       {NEWS.map((item, i) => (
-        <div key={i} className={`grid grid-cols-[7rem_1fr] gap-4 ${i > 0 ? 'border-t' : ''} border-border ${i === 0 ? 'pb-4' : 'py-4'}`}>
+        <div key={i} className={`grid grid-cols-1 sm:grid-cols-[7rem_1fr] gap-1 sm:gap-4 ${i > 0 ? 'border-t' : ''} border-border ${i === 0 ? 'pb-4' : 'py-4'}`}>
           <span className="font-mono text-xs text-muted-foreground pt-0.5">{item.date}</span>
           <p className="text-base font-sans text-foreground leading-relaxed">{renderNewsText(item)}</p>
         </div>
@@ -656,8 +657,8 @@ function VitaeSection() {
                   <p className="text-xs font-mono text-muted-foreground uppercase tracking-widest mb-1">{sub.subheading}</p>
                   <div className="space-y-0">
                     {sub.items.map((item, i) => (
-                      <div key={i} className="grid grid-cols-[8rem_1fr] gap-4 border-t border-border py-3">
-                        <span className="font-mono text-xs text-muted-foreground pt-0.5">{item.period}</span>
+                      <div key={i} className="grid grid-cols-1 sm:grid-cols-[8rem_1fr] gap-1 sm:gap-4 border-t border-border py-3">
+                        <span className="font-mono text-xs text-muted-foreground pt-0.5 empty:hidden sm:empty:block">{item.period}</span>
                         <div>
                           <p className="text-base font-sans font-medium text-foreground leading-snug">{item.title}</p>
                           {item.detail && <p className="text-sm font-sans text-muted-foreground">{item.detail}</p>}
@@ -671,8 +672,8 @@ function VitaeSection() {
           ) : (
             <div className="space-y-0">
               {(sec as { heading: string; items: VitaeItem[] }).items.map((item, i) => (
-                <div key={i} className="grid grid-cols-[8rem_1fr] gap-4 border-t border-border py-3">
-                  <span className="font-mono text-xs text-muted-foreground pt-0.5">{item.period}</span>
+                <div key={i} className="grid grid-cols-1 sm:grid-cols-[8rem_1fr] gap-1 sm:gap-4 border-t border-border py-3">
+                  <span className="font-mono text-xs text-muted-foreground pt-0.5 empty:hidden sm:empty:block">{item.period}</span>
                   <div>
                     <p className="text-base font-sans font-medium text-foreground leading-snug">{item.title}</p>
                     <p className="text-sm font-sans text-muted-foreground">{item.detail}</p>
@@ -732,7 +733,7 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
             <h2 className="font-garamond text-2xl text-foreground mb-4">Abstract</h2>
             <p className="text-base font-sans text-foreground leading-relaxed mb-6">
               Motivation: Accurate prediction of drug response in precision medicine requires models that capture how specific chemical substructures interact with cellular pathway states. However, most existing deep learning approaches treat chemical and transcriptomic modalities independently or combine them only at late stages, limiting their ability to model fine-grained, context-dependent mechanisms of drug action. In addition, standard attention mechanisms are often sensitive to noise and sparsity in high-dimensional biological networks, hindering both generalization and interpretability.
-    Results: We present DiSPA (Differential Substructure-Pathway Attention), a representation learning framework that explicitly disentangles structure-driven and context-driven mechanisms of drug response through bidirectional conditioning between chemical substructures and pathway-level gene expression. DiSPA introduces a differential cross-attention module that suppresses spurious pathwayâ€"substructure associations while amplifying contextually relevant interactions. Across multiple evaluation settings on the GDSC benchmark, DiSPA achieves state-of-the-art performance, with particularly strong improvements in the disjoint-set setting (RMSE = 2.453), which assesses generalization to unseen drug-cell combinations. Beyond predictive accuracy, DiSPA yields mechanistically informative representations: learned attention patterns recover known pharmacophores, distinguish structure-driven from context-dependent compounds, and exhibit coherent organization across biological pathways. Furthermore, we demonstrate that DiSPA trained solely on bulk RNA-seq data enables zero-shot transfer to spatial transcriptomics, revealing region-specific drug sensitivity patterns without retraining. Together, these results establish DiSPA as a robust and interpretable framework for integrative pharmacogenomic modeling, enabling principled analysis of drug response mechanisms beyond post hoc interpretation.
+    Results: We present DiSPA (Differential Substructure-Pathway Attention), a representation learning framework that explicitly disentangles structure-driven and context-driven mechanisms of drug response through bidirectional conditioning between chemical substructures and pathway-level gene expression. DiSPA introduces a differential cross-attention module that suppresses spurious pathway–substructure associations while amplifying contextually relevant interactions. Across multiple evaluation settings on the GDSC benchmark, DiSPA achieves state-of-the-art performance, with particularly strong improvements in the disjoint-set setting (RMSE = 2.453), which assesses generalization to unseen drug-cell combinations. Beyond predictive accuracy, DiSPA yields mechanistically informative representations: learned attention patterns recover known pharmacophores, distinguish structure-driven from context-dependent compounds, and exhibit coherent organization across biological pathways. Furthermore, we demonstrate that DiSPA trained solely on bulk RNA-seq data enables zero-shot transfer to spatial transcriptomics, revealing region-specific drug sensitivity patterns without retraining. Together, these results establish DiSPA as a robust and interpretable framework for integrative pharmacogenomic modeling, enabling principled analysis of drug response mechanisms beyond post hoc interpretation.
             </p>
           </>
         ) : (
@@ -749,7 +750,7 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
             <h2 className="font-garamond text-2xl text-foreground mb-4">Presentation History</h2>
             <div className="space-y-0">
               {(publication.presentations as Presentation[]).map((pres, idx) => (
-                <div key={idx} className="grid grid-cols-[7rem_1fr] gap-4 border-t border-border py-3">
+                <div key={idx} className="grid grid-cols-1 sm:grid-cols-[7rem_1fr] gap-1 sm:gap-4 border-t border-border py-3">
                   <span className="font-mono text-xs text-muted-foreground pt-0.5">{pres.date}</span>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-sans text-foreground">{presentationLine(pres)}</span>
@@ -839,6 +840,12 @@ export default function App() {
   const [selectedPublication, setSelectedPublication] = useState<typeof PUBLICATIONS[0] | null>(null);
   const [selectedPresentation, setSelectedPresentation] = useState<Presentation | null>(null);
   const [isAdmin, setIsAdmin] = useState(() => window.location.hash.slice(1) === ADMIN_SLUG);
+  const navRef = useRef<HTMLElement>(null);
+
+  // On phones the nav is one scrollable row: keep the current tab in view.
+  useEffect(() => {
+    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+  }, [activeSection]);
 
   useEffect(() => {
     const handleHashChange = () => {
@@ -902,10 +909,14 @@ export default function App() {
       {/* Top navigation */}
       <header className="border-b border-border/50">
         <div className="max-w-4xl mx-auto px-6 md:px-10 py-4">
-          <nav className="flex flex-wrap justify-end gap-x-6 gap-y-2">
+          <nav
+            ref={navRef}
+            className="flex flex-nowrap sm:flex-wrap justify-start sm:justify-end gap-x-5 sm:gap-x-6 gap-y-2 overflow-x-auto whitespace-nowrap -mx-6 px-6 sm:mx-0 sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_82%,transparent)] sm:[mask-image:none]"
+          >
             {NAV_LINKS.map((link) => (
               <button
                 key={link.id}
+                aria-current={activeSection === link.id ? "page" : undefined}
                 onClick={() => handleSectionChange(link.id)}
                 className={`text-sm font-sans tracking-wide transition-colors duration-150 ${
                   activeSection === link.id
@@ -923,10 +934,12 @@ export default function App() {
             >
               my corner
             </a>
-            <span className="text-muted-foreground/30">|</span>
+            <span className="hidden sm:inline text-muted-foreground/30">|</span>
             <a
-              href="#"
-              className="text-sm font-sans text-muted-foreground hover:text-foreground transition-colors"
+              href={CV_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="text-sm font-sans text-muted-foreground hover:text-foreground transition-colors pr-6 sm:pr-0"
               aria-label="CV"
               title="Download CV"
             >
@@ -955,7 +968,7 @@ export default function App() {
               </div>
               <div className="space-y-0">
                 {NEWS.slice(0, 3).map((item, i) => (
-                  <div key={i} className={`grid grid-cols-[7rem_1fr] gap-4 ${i > 0 ? 'border-t' : ''} border-border ${i === 0 ? 'pb-4' : 'py-4'}`}>
+                  <div key={i} className={`grid grid-cols-1 sm:grid-cols-[7rem_1fr] gap-1 sm:gap-4 ${i > 0 ? 'border-t' : ''} border-border ${i === 0 ? 'pb-4' : 'py-4'}`}>
                     <span className="font-mono text-xs text-muted-foreground pt-0.5">{item.date}</span>
                     <p className="text-base font-sans text-foreground leading-relaxed">{renderNewsText(item)}</p>
                   </div>
