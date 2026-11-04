@@ -518,7 +518,8 @@ msgPane.classList.remove('is-chat');
 
 /* CV: the PDF from Google Drive */
 const cv = makeWindow('cv', { title: 'CV', cls: 'dt-cv', head: `<h2 class="dt-win-title" tabindex="-1">CV.pdf</h2><a class="dt-ico dt-head-ico" href="${CV_URL}" target="_blank" rel="noopener" aria-label="Open the CV in Google Drive">${SVG.download}</a>` });
-cv.body.innerHTML = `<iframe title="CV (PDF)" loading="lazy" allow="autoplay"></iframe><p class="dt-cv-note">If the preview does not load, <a href="${CV_URL}" target="_blank" rel="noopener">open the CV in Google Drive ↗</a>.</p>`;
+cv.body.innerHTML = `<iframe title="CV (PDF)" loading="lazy" allow="autoplay"></iframe><p class="dt-cv-note">If the preview does not load, <a href="${CV_URL}" target="_blank" rel="noopener">open the CV in Google Drive ↗</a>.</p>
+    <div class="dt-cv-card"><span class="dt-cv-doc" aria-hidden="true">CV</span><b>Yewon_CV.pdf</b><small>Curriculum vitae · Google Drive</small><a class="dt-cv-open" href="${CV_URL}" target="_blank" rel="noopener">Open the CV ↗</a></div>`;
 const cvFrame = cv.body.querySelector('iframe');
 
 /* the dock: app icons are PNGs in assets/img/dock (one per app id); the Room tile is drawn in CSS */
@@ -627,7 +628,7 @@ function closeWindow(refocus = true) {   // closes the front window
 }
 function launch(id, opener, folder) {
     if (id === 'finder') return finderGo(folder || finder.location || 'desktop');
-    if (id === 'cv' && !cvFrame.src) cvFrame.src = CV_EMBED;
+    if (id === 'cv' && !cvFrame.src && !matchMedia('(max-width: 560px)').matches) cvFrame.src = CV_EMBED;   // phones get a card instead (Drive's preview is unreadable that narrow)
     openApp(id, opener);
     if (id === 'terminal') term.focus();
     if (id === 'messages') loadGuestbook();

@@ -1150,6 +1150,19 @@ a.dt-head-ico:hover { background: #e5e7eb; }
 .dt-cv iframe { flex: 1; width: 100%; border: 0; background: #fff; }
 .dt-cv-note { margin: 0; padding: 8px 12px; font-size: 12px; color: #6b7280; text-align: center; }
 .dt-cv-note a { color: #2563eb; }
+.dt-cv-card { display: none; }
+@media (max-width: 560px) {
+    /* phones: Finder and Photos drop their sidebars so the content gets the full width (‹ goes back) */
+    .dt-finder .dt-side, .dt-photos .dt-side { display: none; }
+    /* the CV is a card with a button instead of Drive's preview */
+    .dt-cv iframe, .dt-cv-note { display: none; }
+    .dt-cv .dt-win-body { background: #f5f5f7; }
+    .dt-cv-card { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; text-align: center; font-family: -apple-system, 'DM Sans', sans-serif; }
+    .dt-cv-doc { display: grid; place-items: center; width: 84px; height: 108px; margin-bottom: 10px; border-radius: 6px; background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .12); font: 700 22px 'EB Garamond', Georgia, serif; color: #c0432a; }
+    .dt-cv-card b { font-size: 16px; color: #111; }
+    .dt-cv-card small { font-size: 13px; color: #6b7280; }
+    .dt-cv-open { margin-top: 14px; padding: 10px 20px; border-radius: 999px; background: #0a84ff; color: #fff; font-size: 14.5px; font-weight: 600; text-decoration: none; }
+}
 
 /* Control Center (after playground-macos) */
 #dt-cc-btn.is-active { background: rgba(0, 0, 0, .12); }
