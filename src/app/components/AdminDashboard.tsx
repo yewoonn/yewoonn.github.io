@@ -15,6 +15,7 @@ const auth = app ? getAuth(app) : null;
 
 type Visit = {
   id: string;
+  ts?: { toDate: () => Date } | null; // Firestore Timestamp (null for a moment right after a write)
   date: string;
   visitorId: string;
   section: string;
@@ -79,6 +80,18 @@ function clickLabel(key: string): string {
   if (key.startsWith("pdf-")) return `PDF · ${key.slice(4)}`;
   if (key.startsWith("link-")) return key.slice(5).replace(/-/g, ".");
   return key;
+}
+
+// "YYYY-MM-DD" today in Korea time — the same day buckets the tracker writes.
+function todayKST(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+}
+
+// "Nov 4, 15:42" in Korea time.
+function fmtWhen(v: Visit): string {
+  const d = v.ts?.toDate?.();
+  if (!d) return v.date;
+  return new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
 }
 
 function fmtDuration(sec: number): string {
@@ -259,7 +272,12 @@ export default function AdminDashboard() {
     const byCity = countBy(visits, (v) => (v.city ? `${v.city}, ${v.country}` : ""));
     const bySection = countBy(visits, (v) => v.section);
     const byVisitor = countBy(visits, (v) => v.visitorId);
-    return { byDate, uniqueVisitors, uniqueByDate, byCountry, byCity, bySection, byVisitor };
+    const today = visits.filter((v) => v.date === todayKST());
+    const todayPlaces = countBy(today, (v) => (v.city ? `${v.city}, ${v.country}` : v.country));
+    // Visits arrive newest first (query orderBy ts desc); first visit ever per visitor marks "new".
+    const firstSeen = new Map<string, string>();
+    for (const v of [...visits].reverse()) if (!firstSeen.has(v.visitorId)) firstSeen.set(v.visitorId, v.id);
+    return { byDate, uniqueVisitors, uniqueByDate, byCountry, byCity, bySection, byVisitor, today, todayPlaces, firstSeen };
   }, [visits]);
 
   const signIn = async () => {
@@ -378,11 +396,54 @@ export default function AdminDashboard() {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <StatCard label="Today" value={stats.today.length} />
           <StatCard label="Total Visits" value={visits.length} />
           <StatCard label="Unique Visitors" value={stats.uniqueVisitors} />
           <StatCard label="Countries" value={stats.byCountry.filter((c) => c.label !== "Unknown" && c.label !== "—").length} />
         </div>
+
+        <section>
+          <h2 className="font-garamond text-2xl text-foreground mb-1">Today</h2>
+          <p className="font-mono text-xs text-muted-foreground mb-4">
+            {todayKST()} (KST) · {stats.today.length} visits · {new Set(stats.today.map((v) => v.visitorId)).size} visitors
+          </p>
+          {stats.todayPlaces.length === 0 && <p className="text-sm text-muted-foreground">오늘은 아직 방문이 없습니다.</p>}
+          <div className="space-y-1">
+            {stats.todayPlaces.map((p) => (
+              <BarRow key={p.label} label={p.label} value={p.value} max={stats.todayPlaces[0]?.value ?? 1} />
+            ))}
+          </div>
+        </section>
+
+        <section>
+          <h2 className="font-garamond text-2xl text-foreground mb-4">Recent Visits</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm font-sans">
+              <thead>
+                <tr className="text-left font-mono text-xs text-muted-foreground uppercase tracking-widest">
+                  <th className="py-2 pr-4 font-normal">When (KST)</th>
+                  <th className="py-2 pr-4 font-normal">Where</th>
+                  <th className="py-2 pr-4 font-normal">Entry</th>
+                  <th className="py-2 font-normal">Visitor</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visits.slice(0, 30).map((v) => (
+                  <tr key={v.id} className="border-t border-border">
+                    <td className="py-2 pr-4 font-mono text-xs text-muted-foreground whitespace-nowrap">{fmtWhen(v)}</td>
+                    <td className="py-2 pr-4 text-foreground">{v.city ? `${v.city}, ${v.country}` : v.country}</td>
+                    <td className="py-2 pr-4 text-muted-foreground">{v.section}</td>
+                    <td className="py-2 font-mono text-xs text-muted-foreground whitespace-nowrap">
+                      {v.visitorId.slice(0, 8)}
+                      {stats.firstSeen.get(v.visitorId) === v.id && <span className="ml-2 text-primary">new</span>}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
         <section>
           <h2 className="font-garamond text-2xl text-foreground mb-4">Daily Visits</h2>
