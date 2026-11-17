@@ -8,7 +8,7 @@ export const NEWS = [
     { date: '2026-06', day: 24, title: 'Presented DiSPA at KCC 2026', detail: 'Top Conference Session · Jeju, Korea', href: 'https://www.kiise.or.kr/conference/kcc/2026/' },
     { date: '2026-04', day: 2,  title: 'DiSPA accepted to ISMB 2026', detail: 'Proceedings Track · Bioinformatics', paper: 'https://doi.org/10.1093/bioinformatics/btag272' },
     { date: '2026-02', day: 6,  title: 'Received a Poster Excellence Award at KOGO 2026', href: 'https://www.kogo.or.kr/html/' },
-    { date: '2025-07', day: 4,  title: 'Received a Poster Excellence Award at KCC 2025', href: 'https://www.kiise.or.kr/conference/kcc/2025/' },
+    { date: '2025-07', day: 4,  title: 'Received the Excellence Award (Undergraduate Division) at KCC 2025', href: 'https://www.kiise.or.kr/conference/kcc/2025/' },
     { date: '2025-04', day: 26, title: 'Presented a poster at RECOMB 2025', detail: 'Seoul, Korea', href: 'https://recomb.org/recomb2025/' },
     { date: '2024-02', day: 1,  title: 'Joined PRISM Lab', detail: 'Dongguk University' },
 ];

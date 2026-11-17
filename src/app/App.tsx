@@ -74,7 +74,7 @@ const PUBLICATIONS = [
       {
         date: "Nov 18, 2026", kind: "Oral", venue: "BIOINFO/GIW ISCB-Asia 2026", note: "~8% selection", location: "Seoul", award: "⭐ Highlight Track",
         fullName: "BIOINFO 2026 / GIW / ISCB-Asia Joint Conference",
-        about: "Joint meeting of the Korean Society for Bioinformatics (BIOINFO), the International Conference on Genome Informatics (GIW), and ISCB-Asia. DiSPA was selected for the Highlight Track (~8% selection rate) and presented as an oral talk.",
+        about: "Joint meeting of the Korean Society for Bioinformatics (BIOINFO), the International Conference on Genome Informatics (GIW), and ISCB-Asia. DiSPA was selected for an oral presentation in the Highlight Track (~8% selection rate).",
       },
       {
         date: "Jul 15, 2026", kind: "Oral", venue: "ISMB 2026", session: "Bioinformatics Proceedings Track", note: "~16% acceptance", location: "Washington, D.C.", award: null, pdf: "/presentations/ismb2026-slides.pdf",
@@ -99,12 +99,12 @@ const PUBLICATIONS = [
         about: "Winter symposium of the Korean Genome Organization (KOGO). The DiSPA poster received the Excellence Award for poster presentation.",
       },
       {
-        date: "Jul 04, 2025", kind: "Poster", venue: "KCC 2025", location: "Jeju", award: "🎉 Excellence Award", pdf: "/presentations/kcc2025-poster.pdf",
+        date: "Jul 04, 2025", kind: "Poster", venue: "KCC 2025", location: "Jeju", award: "🎉 Excellence Award (Undergraduate Division)", pdf: "/presentations/kcc2025-poster.pdf",
         photo: { src: "/office/assets/img/voice/conference2.jpg", caption: "Explaining the poster at KCC 2025, Jeju" },
         fullName: "Korea Computer Congress 2025",
         url: "https://www.kiise.or.kr/conference/kcc/2025/",
         title: "A Pathway-Aware Bidirectional Cross Attention Framework for Drug Response Prediction",
-        about: "The annual conference of KIISE. An early version of this work was published in the KCC 2025 proceedings (Han†, Lee†, Lee, Lim; † equal contribution) and presented as a poster, which received the Excellence Award in the undergraduate division.",
+        about: "The annual conference of KIISE. An early version of this work was published in the KCC 2025 proceedings (Han†, Lee†, Lee, Lim; † equal contribution) and presented as a poster, which received the Excellence Award (Undergraduate Division).",
         paper: { label: "Paper (PDF)", href: "/presentations/kcc2025-paper.pdf" },
       },
       {
@@ -220,15 +220,10 @@ function AboutSection() {
               Han
             </h1>
             <p className="mt-2 text-sm text-muted-foreground font-sans tracking-wide">
-              B.S in Computer Science &nbsp;·&nbsp; Undergraduate Researcher{" "}
-              <a
-                href="http://sangsoolim.notion.site"
-                target="_blank"
-                rel="noreferrer"
-                className="text-primary hover:underline underline-offset-2"
-              >
-                @PRISM lab
-              </a>
+              B.S. in Computer Science and Engineering
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground font-sans tracking-wide">
+              Representation Learning · Generalization | Biomedical AI
             </p>
             <div className="flex flex-wrap gap-2 mt-3">
               {[
@@ -249,16 +244,11 @@ function AboutSection() {
           </div>
 
           <p className="text-base leading-relaxed font-sans text-foreground">
-            I am an undergraduate researcher passionate about interpretable machine learning and
-            representation learning for precision medicine.
+            I am a Computer Science and Engineering graduate from Dongguk University, seeking MS/PhD and research opportunities in machine learning, biomedical AI, and computational biology. My research interests include representation learning, generalization, and model interpretability.
           </p>
 
           <p className="text-base leading-relaxed font-sans text-foreground">
-            My current research centers on DiSPA, a first-author project accepted to the ISMB 2026 Proceedings Track. 
-            DiSPA focuses on drug response prediction by modeling interactions between drug substructures 
-            and pathway-level cellular contexts, aiming to better understand treatment sensitivity in a biologically 
-            interpretable way. Through this project, I developed skills in model design, data analysis, and biological 
-            interpretation, while also strengthening my project management, leadership, and public speaking skills.
+            During my undergraduate research at the PRISM Lab, I led the development of DiSPA, a drug response prediction model that integrates drug substructures with pathway-level gene expression. This first-author work was published in Bioinformatics and presented at the ISMB 2026 Proceedings Track. Through model development, attention analysis, and exploratory applications to single-cell and spatial transcriptomic data, I became interested in how biological information should be represented to help models generalize across tissues, cell types, and experimental conditions.
           </p>
         </div>
 
@@ -274,11 +264,7 @@ function AboutSection() {
       </div>
 
       <p className="text-base leading-relaxed font-sans text-foreground">
-        I am currently seeking MS/PhD opportunities in interpretable machine learning, representation learning, and precision medicine.
-        Through future research, I hope to help bridge the gap between powerful deep learning models and
-        clinically meaningful precision medicine. I would be glad to connect with researchers, students,
-        and mentors who share interests in interpretable machine learning, representation learning,
-        precision medicine, drug response prediction, or computational biology.{" "}
+        Through future research, I hope to develop reliable and biologically meaningful machine learning methods that support personalized treatment. I would be glad to connect with researchers, students, and mentors who share these interests.{" "}
         <a href="mailto:yewoonn02@gmail.com" className="text-primary hover:underline underline-offset-2">
           Get in touch.
         </a>
@@ -545,7 +531,7 @@ function VitaeSection() {
     {
       heading: "Research Interests",
       items: [
-        { period: "", title: "Interpretable Machine Learning · Representation Learning · Precision Medicine", detail: "" },
+        { period: "", title: "Representation Learning · Generalization · Biomedical AI", detail: "" },
       ],
     },
     {
@@ -565,15 +551,21 @@ function VitaeSection() {
             {
               title: "DiSPA: Differential Substructure-Pathway Attention for Drug Response Prediction",
               bullets: [
-                "Developed an interpretable deep learning framework; proposed and implemented pathway-level tokenization of 1,692 genes into 94 KEGG pathway representations to address high-dimensional gene expression and computational overhead.",
+                "Developed an interpretable deep learning framework; proposed and implemented pathway-level tokenization of 1,692 genes into 94 KEGG pathway representations, reducing GPU memory usage by 91.3% and test RMSE by 11.9%.",
                 "Modeled context-dependent drug substructure–pathway interactions using dual-view differential cross-attention, achieving the lowest RMSE across all four evaluation settings, including a 3.09% reduction over the strongest baseline on the disjoint-set split.",
-                "Analyzed substructure–pathway attention for context-dependent drug responses; explored zero-shot transfer to single-cell and spatial transcriptomics.",
+                "Analyzed substructure–pathway attention for context-dependent drug responses; applied DiSPA without retraining to single-cell and spatial transcriptomic data to explore predicted drug response variations across cell types and tissue regions.",
               ],
             },
             {
               title: "GNN-Based Atomic Energy and Force Prediction (2024 Samsung AI Challenge)",
               bullets: [
                 "Incorporated edge-variant graph filters into a GNN-based machine learning force field model for capturing atom-to-atom interactions; achieved a top 10% ranking among 100+ teams.",
+              ],
+            },
+            {
+              title: "Odor Similarity Prediction Model for Molecular Mixtures (2024 DREAM Challenge)",
+              bullets: [
+                "Constructed olfactory receptor graphs using M2OR and STRING data with ProtBert node embeddings; integrated receptor representations into a compound-based odor similarity prediction model.",
               ],
             },
           ],
@@ -593,7 +585,7 @@ function VitaeSection() {
           subheading: "Presentation Awards",
           items: [
             { period: "2026", title: "Excellence Award for Poster Presentation", detail: "The 22nd KOGO Winter Symposium, Korean Genome Organization (KOGO), Korea" },
-            { period: "2025", title: "Excellence Award for Poster Presentation", detail: "Korea Computer Congress (KCC), KIISE, Korea" },
+            { period: "2025", title: "Excellence Award (Undergraduate Division)", detail: "Korea Computer Congress (KCC), KIISE, Korea" },
           ],
         },
         {
@@ -624,7 +616,7 @@ function VitaeSection() {
     {
       heading: "Leadership & Outreach",
       items: [
-        { period: "2024–2026", title: "President & Mentor, HI-SW Volunteer Corps (IT Mentoring Club)", detail: "Led a 60+ member club; standardized teaching materials and established a shared repository, increasing the proportion of editable, reusable materials from 56% to 88%. Delivered IT mentoring across three schools, including 1.5 years of special education instruction and data analysis classes for high school seniors; received the Best Mentor Award." },
+        { period: "2024–2026", title: "President & Mentor, HI-SW Volunteer Corps (IT Mentoring Club)", detail: "Led a 60+ member club; standardized teaching materials and established a shared repository, increasing the proportion of editable materials from 28% to 88%. Delivered IT mentoring across three schools, including 1.5 years of special education instruction and data analysis classes for high school seniors; received the Best Mentor Award." },
         { period: "2025–2026", title: "Executive Member, PTSTAR (Intercollegiate Presentation Club)", detail: "Co-presented to 100+ attendees at an interclub competition (Excellence Award); developed an interactive peer-feedback website integrated into the club's curriculum and delivered a one-hour workshop on presentation development and slide design." },
       ],
     },
@@ -788,7 +780,7 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
                 </a>
               </>
             )}
-            <a href="https://github.com/yewoonn/2024-DREAM-challenge" className="px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded">
+            <a href={isDREAM ? "https://github.com/yewoonn/2024-DREAM-challenge" : "https://github.com/yewoonn/DiSPA"} className="px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded">
               GitHub
             </a>
           </div>

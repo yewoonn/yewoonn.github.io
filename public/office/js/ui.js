@@ -367,8 +367,8 @@ const SOCIAL_ICONS = {
     globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
 };
 const COPY_SVG = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-contact.body.innerHTML = `<div class="dt-card-head"><img class="dt-avatar" src="assets/img/profile.jpg" alt="Yewon Han"><div><h3>Yewon Han</h3><p class="dt-card-role">PRISM Lab · Dongguk University</p></div></div>
-    <p>Interpretable ML, representation learning, precision medicine, or the cats — I'm glad to talk about any of it.</p>
+contact.body.innerHTML = `<div class="dt-card-head"><img class="dt-avatar" src="assets/img/profile.jpg" alt="Yewon Han"><div><h3>Yewon Han</h3><p class="dt-card-role">B.S. in Computer Science and Engineering · Dongguk University</p></div></div>
+    <p>Representation learning, generalization, biomedical AI, or the cats — I'm glad to talk about any of it.</p>
     <ul class="dt-socials">${SOCIALS.map((s) => `<li><a href="${s.href}" ${s.href.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}><span class="dt-social-ico" style="background:${s.bg}" aria-hidden="true">${SOCIAL_ICONS[s.icon] || ''}</span><span class="dt-social-txt"><b>${s.label}</b><small>${s.sub || ''}</small></span><span class="dt-social-go" aria-hidden="true">↗</span></a>${s.copy ? `<button type="button" class="dt-social-copy" data-copy="${s.copy}" aria-label="Copy ${s.copy}">${COPY_SVG}<span>Copy</span></button>` : ''}</li>`).join('')}</ul>`;
 contact.body.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-copy]');

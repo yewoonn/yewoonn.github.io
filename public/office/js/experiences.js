@@ -3,7 +3,7 @@
 export const EXPERIENCES = {
     intro: 'The people and the work outside the lab: volunteering, mentoring, presenting.',
     roles: [
-        { title: 'President & Mentor, HI-SW Mentoring Club', period: '2024 – 2026', detail: 'Led a 60+ member club and built a shared repository of teaching materials (reusable share 56% → 88%); mentored across three schools, including 1.5 years of special education and data analysis classes for high school seniors; Best Mentor Award.' },
+        { title: 'President & Mentor, HI-SW Mentoring Club', period: '2024 – 2026', detail: 'Led a 60+ member club and built a shared repository of teaching materials (editable materials 28% → 88%); mentored across three schools, including 1.5 years of special education and data analysis classes for high school seniors; Best Mentor Award.' },
         { title: 'Executive Member, PTSTAR (Intercollegiate Presentation Club)', period: '2025 – 2026', detail: 'Co-presented to 100+ attendees at an interclub competition (Excellence Award); developed an interactive peer-feedback website for the club’s curriculum and gave a one-hour workshop on presentation and slide design.' },
     ],
     years: [

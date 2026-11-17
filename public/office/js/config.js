@@ -58,8 +58,8 @@ export const MUSIC = { title: 'Symphony', artist: 'Clean Bandit feat. Zara Larss
 // The Terminal's little file system (`ls`, `cd`, `cat`). Folders have children; files have text.
 export const TERMINAL_FS = [
     { name: 'about', children: [
-        { name: 'bio.txt', text: 'Hi, this is Yewon Han. I am an undergraduate researcher at PRISM Lab, Dongguk University, advised by Dr. Sangsoo Lim. I work on interpretable machine learning and representation learning for precision medicine, and I am seeking MS/PhD positions.' },
-        { name: 'interests.txt', text: 'Interpretable Machine Learning / Representation Learning / Precision Medicine' },
+        { name: 'bio.txt', text: 'Hi, this is Yewon Han. I am a Computer Science and Engineering graduate from Dongguk University, seeking MS/PhD and research opportunities in machine learning, biomedical AI, and computational biology. My research interests include representation learning, generalization, and model interpretability.' },
+        { name: 'interests.txt', text: 'Representation Learning / Generalization / Biomedical AI' },
         { name: 'contact.txt', text: `Email: ${EMAIL}\nGitHub: https://github.com/yewoonn\nLinkedIn: https://www.linkedin.com/in/han-yewon` },
     ] },
     { name: 'cats', children: [
