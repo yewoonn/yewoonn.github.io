@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, lazy, Suspense } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, lazy, Suspense } from "react";
 import { ImageWithFallback } from "@/app/components/figma/ImageWithFallback";
 import profilePhoto from "@/imports/Yewon.jpg";
 import overviewPDF from "@/imports/DiSPA_Overview.png";
@@ -31,8 +31,7 @@ type Presentation = {
   date: string;
   kind: "Oral" | "Poster";
   venue: string;        // e.g. "ISMB 2026"
-  session?: string;     // e.g. "Top Conference Session"
-  note?: string;        // e.g. "~8% selection"
+  note?: string;        // e.g. "~16% acceptance"
   location: string;     // city
   award: string | null; // badge text, or null
   selection?: string;   // conference track selection, distinct from an award
@@ -48,7 +47,7 @@ type Presentation = {
 
 // One-line summary used in the publication detail page and award box.
 function presentationLine(p: Presentation): string {
-  const where = [p.venue, p.session].filter(Boolean).join(" ") + (p.note ? ` (${p.note})` : "");
+  const where = p.venue + (p.note ? ` (${p.note})` : "");
   return `${p.kind}, ${where}, ${p.location}.`;
 }
 
@@ -58,6 +57,7 @@ function presentationPdfLabel(p: Presentation): string {
 
 const awardBadgeClass = "bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400";
 const selectionBadgeClass = "bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-400";
+const patentBadgeClass = "bg-orange-100 dark:bg-orange-950 text-orange-700 dark:text-orange-300";
 const smallLinkButtonClass = "px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded";
 
 const PUBLICATIONS = [
@@ -70,15 +70,15 @@ const PUBLICATIONS = [
     doi: "https://doi.org/10.1093/bioinformatics/btag272",
     presentations: [
       {
-        date: "Nov 18, 2026", kind: "Oral", venue: "BIOINFO/GIW ISCB-Asia 2026", note: "~8% selection", location: "Seoul", award: null, selection: "Highlight Track",
+        date: "Nov 18, 2026", kind: "Oral", venue: "BIOINFO/GIW ISCB-Asia 2026", note: "~8% acceptance rate", location: "Seoul", award: null, selection: "Highlight",
         fullName: "BIOINFO 2026 / GIW / ISCB-Asia Joint Conference",
         url: "https://giw2026.ksbi.or.kr/",
         pdf: "/presentations/giw2026-slides.pdf",
         photo: { src: "/office/assets/img/voice/giw2026.jpg", caption: "Presenting DiSPA at BIOINFO/GIW ISCB-Asia 2026, Seoul" },
-        about: "Joint meeting of the Korean Society for Bioinformatics (BIOINFO), the International Conference on Genome Informatics (GIW), and ISCB-Asia. DiSPA was selected for an oral presentation in the Highlight Track (~8% selection rate).",
+        about: "Joint meeting of the Korean Society for Bioinformatics (BIOINFO), the International Conference on Genome Informatics (GIW), and ISCB-Asia. DiSPA was selected for an oral presentation in the Highlight Track.",
       },
       {
-        date: "Jul 15, 2026", kind: "Oral", venue: "ISMB 2026", session: "Bioinformatics Proceedings Track", note: "~16% acceptance", location: "Washington, D.C.", award: null, pdf: "/presentations/ismb2026-slides.pdf",
+        date: "Jul 15, 2026", kind: "Oral", venue: "ISMB 2026", note: "~16% acceptance", location: "Washington, D.C.", award: null, selection: "Proceedings", pdf: "/presentations/ismb2026-slides.pdf",
         photo: { src: "/office/assets/img/voice/ismb.jpg", caption: "Presenting DiSPA at ISMB 2026, Washington, D.C.: my first talk in English" },
         fullName: "Intelligent Systems for Molecular Biology 2026",
         url: "https://www.iscb.org/ismb2026/home",
@@ -86,7 +86,7 @@ const PUBLICATIONS = [
         paper: { label: "Paper (Bioinformatics)", href: "https://doi.org/10.1093/bioinformatics/btag272" },
       },
       {
-        date: "Jun 24, 2026", kind: "Oral", venue: "KCC 2026", session: "Top Conference Session", location: "Jeju", award: null, pdf: "/presentations/kcc2026-slides.pdf",
+        date: "Jun 24, 2026", kind: "Oral", venue: "KCC 2026", location: "Jeju", award: null, selection: "Top Conference Session", pdf: "/presentations/kcc2026-slides.pdf",
         photo: { src: "/office/assets/img/voice/kcc2026.jpg", caption: "Presenting DiSPA in the Top Conference Session at KCC 2026, Jeju" },
         fullName: "Korea Computer Congress 2026",
         url: "https://www.kiise.or.kr/conference/kcc/2026/",
@@ -129,7 +129,7 @@ const PUBLICATIONS = [
   {
     type: "patent",
     year: "2025",
-    authors: "Han Y., Lim S., Lee M., Lee Y.",
+    authors: "Lim S., Lee M., Lee Y., Han Y.",
     title: "System and Method for Predicting Olfactory Characteristics of Odor Mixture Data",
     venue: "Korean Patent Application No. 10-2025-0003146 (2025)",
   },
@@ -157,8 +157,8 @@ type NewsItem = { date: string; text: string; link?: { label: string; href: stri
 
 const NEWS: NewsItem[] = [
   {
-    date: "Nov 18, 2026",
-    text: "💬 Presented DiSPA at BIOINFO/GIW ISCB-Asia 2026 (Highlight Track oral presentation, ~8% selection rate).",
+    date: "Nov 2026",
+    text: "💬 Gave an oral presentation of DiSPA at BIOINFO/GIW ISCB-Asia 2026 in Seoul, Korea.",
     link: { label: "BIOINFO/GIW ISCB-Asia 2026", href: "https://giw2026.ksbi.or.kr/" },
   },
   {
@@ -166,42 +166,42 @@ const NEWS: NewsItem[] = [
     text: "🎓 Graduated summa cum laude from Dongguk University.",
   },
   {
-    date: "Jul 15, 2026",
-    text: "💬 Presented DiSPA at ISMB 2026 as an oral presentation in Washington, D.C., USA.",
+    date: "Jul 2026",
+    text: "💬 Gave an oral presentation of DiSPA at ISMB 2026 in Washington, D.C., USA.",
     link: { label: "ISMB 2026", href: "https://www.iscb.org/ismb2026/home" },
   },
   {
-    date: "Jul 07, 2026",
+    date: "Jul 2026",
     text: "📄 Our paper DiSPA was published in Bioinformatics.",
     link: { label: "DiSPA", href: "https://doi.org/10.1093/bioinformatics/btag272" },
   },
   {
     date: "Jul 2026",
-    text: "🎉 Awarded an ISCB Fellowship from the International Society for Computational Biology.",
+    text: "💰 Awarded an ISCB Fellowship from the International Society for Computational Biology.",
     link: { label: "ISCB", href: "https://www.iscb.org/" },
   },
   {
-    date: "Jun 24, 2026",
-    text: "💬 Presented DiSPA at KCC 2026 as an oral presentation (Top Conference Session) in Jeju, Korea.",
+    date: "Jun 2026",
+    text: "💬 Gave an oral presentation of DiSPA at KCC 2026 in Jeju, Korea.",
     link: { label: "KCC 2026", href: "https://www.kiise.or.kr/conference/kcc/2026/" },
   },
   {
-    date: "Apr 02, 2026",
+    date: "Apr 2026",
     text: "🎉 DiSPA was accepted to the ISMB 2026 Proceedings Track!",
     link: { label: "ISMB 2026", href: "https://www.iscb.org/ismb2026/home" },
   },
   {
-    date: "Feb 06, 2026",
-    text: "🎉 Received the Excellence Award for Poster Presentation at KOGO 2026 in Hongcheon, Korea.",
+    date: "Feb 2026",
+    text: "🏆 Received the Excellence Award for Poster Presentation at KOGO 2026 in Hongcheon, Korea.",
     link: { label: "KOGO 2026", href: "https://www.kogo.or.kr/html/" },
   },
   {
-    date: "Jul 04, 2025",
-    text: "🎉 Received the Excellence Award (Undergraduate Division) at KCC 2025 in Jeju, Korea.",
+    date: "Jul 2025",
+    text: "🏆 Received the Excellence Award (Undergraduate Division) at KCC 2025 in Jeju, Korea.",
     link: { label: "KCC 2025", href: "https://www.kiise.or.kr/conference/kcc/2025/" },
   },
   {
-    date: "Apr 26, 2025",
+    date: "Apr 2025",
     text: "💬 Presented our research at RECOMB 2025 as a poster presentation in Seoul, Korea.",
     link: { label: "RECOMB 2025", href: "https://recomb.org/recomb2025/" },
   },
@@ -237,37 +237,36 @@ function renderNewsText(item: NewsItem) {
 function AboutSection() {
   return (
     <div className="space-y-5">
+      <div>
+        <h1 className="font-garamond text-4xl md:text-5xl font-normal text-foreground leading-tight">
+          <span className="font-semibold">Yewon</span>{" "}
+          Han
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground font-sans tracking-wide">
+          B.S. in Computer Science and Engineering
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground font-sans tracking-wide md:whitespace-nowrap">
+          Representation Learning · Generalization under Distribution Shift · <span className="whitespace-nowrap">Biomedical AI</span>
+        </p>
+        <div className="flex flex-wrap gap-2 mt-3">
+          {[
+            { label: "Email", href: "mailto:yewoonn02@gmail.com" },
+            { label: "GitHub", href: "https://github.com/yewoonn" },
+            { label: "LinkedIn", href: "https://www.linkedin.com/in/han-yewon" },
+            { label: "CV (PDF)", href: "https://drive.google.com/file/d/1ta6kIAYb7hwDXzKqQ4mfRqlANlNm2J5w/view?usp=sharing" },
+          ].map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              className="text-xs font-mono text-foreground border border-border px-3 py-1 rounded hover:bg-accent hover:text-white transition-colors duration-150"
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-10 md:gap-16 items-start">
         <div className="space-y-5">
-          <div>
-            <h1 className="font-garamond text-4xl md:text-5xl font-normal text-foreground leading-tight">
-              <span className="font-semibold">Yewon</span>{" "}
-              Han
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground font-sans tracking-wide">
-              B.S. in Computer Science and Engineering
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground font-sans tracking-wide">
-              Representation Learning · Generalization under Distribution Shift · Biomedical AI
-            </p>
-            <div className="flex flex-wrap gap-2 mt-3">
-              {[
-                { label: "Email", href: "mailto:yewoonn02@gmail.com" },
-                { label: "GitHub", href: "https://github.com/yewoonn" },
-                { label: "LinkedIn", href: "https://www.linkedin.com/in/han-yewon" },
-                { label: "CV (PDF)", href: "https://drive.google.com/file/d/1ta6kIAYb7hwDXzKqQ4mfRqlANlNm2J5w/view?usp=sharing" },
-              ].map((link) => (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  className="text-xs font-mono text-foreground border border-border px-3 py-1 rounded hover:bg-accent hover:text-white transition-colors duration-150"
-                >
-                  {link.label}
-                </a>
-              ))}
-            </div>
-          </div>
-
           <p className="text-base leading-relaxed font-sans text-foreground">
             I am a Computer Science and Engineering graduate from Dongguk University. My research interests include representation learning, generalization under distribution shift, and biomedical AI. I am particularly interested in how biological knowledge can guide the learning of transferable representations across diverse biological contexts.
           </p>
@@ -278,7 +277,7 @@ function AboutSection() {
         </div>
 
         <div className="flex-shrink-0 order-first md:order-none">
-          <div className="w-42 md:w-54 overflow-hidden border border-border/40 shadow-sm md:mt-36">
+          <div className="w-42 md:w-54 overflow-hidden border border-border/40 shadow-sm md:mt-8">
             <ImageWithFallback
               src={profilePhoto}
               alt="Yewon Han"
@@ -297,26 +296,29 @@ function AboutSection() {
 }
 
 const PUBLICATION_GROUPS = [
-  { title: "Publications", type: "paper" },
+  { title: "Papers", type: "paper" },
   { title: "Patents", type: "patent" },
   { title: "Software Registration", type: "software" },
 ] as const;
 
-function PublicationsSection({ onPublicationClick }: { onPublicationClick?: (pub: typeof PUBLICATIONS[0]) => void }) {
+function PublicationsSection({ onPublicationClick, showPapersHeading = true }: { onPublicationClick?: (pub: typeof PUBLICATIONS[0]) => void; showPapersHeading?: boolean }) {
   return (
     <div className="space-y-10">
       {PUBLICATION_GROUPS.map((group) => {
         const items = PUBLICATIONS.filter((pub) => pub.type === group.type);
         return (
           <section key={group.type}>
-            <h2 className="font-garamond text-2xl text-foreground border-b border-border pb-2 mb-4">{group.title} ({items.length})</h2>
+            {(showPapersHeading || group.type !== "paper") && (
+              <h2 className="font-garamond text-2xl text-foreground border-b border-border pb-2 mb-4">{group.title}</h2>
+            )}
             <div className="space-y-0">
               {items.map((pub, i) => (
                 <div key={i} className={`grid grid-cols-[3rem_minmax(0,1fr)] gap-4 ${i > 0 ? 'border-t border-border pt-5' : 'pb-5'}`}>
                   <span className="font-mono text-xs text-muted-foreground pt-0.5">{pub.year}</span>
                   <div className="min-w-0">
-                    {pub.authors && <div className="flex items-center gap-2 mb-1">
+                    {pub.authors && <div className="flex flex-wrap items-center gap-2 mb-1">
                       <p className="text-sm font-sans text-muted-foreground">
+                        {pub.type === "patent" && "Inventors: "}
                         {pub.authors.split(', ').map((author, idx, arr) => (
                           <span key={idx}>
                             {author.startsWith("Yewon Han") || author.startsWith("Han Y.") ? (
@@ -326,6 +328,7 @@ function PublicationsSection({ onPublicationClick }: { onPublicationClick?: (pub
                           </span>
                         ))}
                       </p>
+                      {pub.type === "patent" && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${patentBadgeClass}`}>Patent Application</span>}
                     </div>}
                     {pub.type === "paper" && <p className="text-xs font-sans text-muted-foreground mb-1">
                       {pub.title.startsWith("DiSPA") ? "* Corresponding author" : "† Equal contribution (co-first authors) · * Corresponding author"}
@@ -419,7 +422,7 @@ function PresentationsSection({ onSelect }: { onSelect: (p: Presentation) => voi
               {pres.venue}
             </p>
             <p className="mt-1 text-sm font-sans text-muted-foreground">
-              {[pres.kind, pres.session, pres.location].filter(Boolean).join(" · ")}
+              {[pres.kind, pres.location].join(" · ")}
               {pres.note && <span className="font-mono text-xs"> ({pres.note})</span>}
             </p>
             <p className="mt-3 text-xs font-mono text-muted-foreground">
@@ -469,7 +472,7 @@ function PresentationDetailSection({ presentation, onBack }: { presentation: Pre
           <h2 className="font-garamond text-2xl text-foreground mb-3">Presentation</h2>
           <p className="font-garamond text-lg text-foreground leading-snug">{title}</p>
           <p className="mt-1 text-sm font-sans text-muted-foreground">
-            {[p.kind + " presentation", p.session].filter(Boolean).join(" · ")}
+            {p.kind + " presentation"}
             {p.note && <span className="font-mono text-xs"> ({p.note})</span>}
           </p>
         </section>
@@ -545,7 +548,7 @@ function VitaeSection() {
     {
       heading: "Research Interests",
       items: [
-        { period: "", title: "Representation Learning · Generalization under Distribution Shift · Biomedical AI", detail: "" },
+        { period: "", title: "Representation Learning · Generalization under Distribution Shift · Biomedical\u00a0AI", detail: "" },
       ],
     },
     {
@@ -559,8 +562,8 @@ function VitaeSection() {
       items: [
         {
           period: "Mar 2024–Present",
-          title: "Research Assistant, PRISM Lab",
-          detail: "Precision Research in Smart Medicine (PRISM) Lab, Dongguk University, Seoul, Korea · Advisor: Dr. Sangsoo Lim",
+          title: "Research Assistant, Precision Research in Smart Medicine (PRISM) Lab",
+          detail: "Dongguk University, Seoul, Korea · Advisor: Dr.\u00a0Sangsoo\u00a0Lim",
           projects: [
             {
               title: "DiSPA: Differential Substructure-Pathway Attention for Drug Response Prediction",
@@ -713,7 +716,10 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
         <h1 className="font-garamond text-3xl md:text-4xl text-foreground mb-4 leading-tight">
           {publication.title}
         </h1>
-        <p className="text-base font-sans text-muted-foreground mb-2">{publication.authors}</p>
+        <div className="flex flex-wrap items-center gap-2 mb-2">
+          <p className="text-base font-sans text-muted-foreground">{publication.type === "patent" && "Inventors: "}{publication.authors}</p>
+          {publication.type === "patent" && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${patentBadgeClass}`}>Patent Application</span>}
+        </div>
         {publication.type === "paper" && <p className="text-xs font-sans text-muted-foreground mb-2">
           {isKCC && "† Equal contribution (co-first authors) · "}* Corresponding author
         </p>}
@@ -861,10 +867,26 @@ export default function App() {
   const [selectedPresentation, setSelectedPresentation] = useState<Presentation | null>(null);
   const [isAdmin, setIsAdmin] = useState(() => window.location.hash.slice(1) === ADMIN_SLUG);
   const navRef = useRef<HTMLElement>(null);
+  const presentationReturnScrollRef = useRef<number | null>(null);
 
   // On phones the nav is one scrollable row: keep the current tab in view.
   useEffect(() => {
-    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+    const nav = navRef.current;
+    const active = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !active) return;
+    const left = nav.scrollLeft + active.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - active.clientWidth) / 2;
+    nav.scrollTo({ left, behavior: "smooth" });
+  }, [activeSection]);
+
+  // Returning from a talk detail should show the same part of the presentations list.
+  useLayoutEffect(() => {
+    if (activeSection !== "publications" || presentationReturnScrollRef.current === null) return;
+    const y = presentationReturnScrollRef.current;
+    const frame = window.requestAnimationFrame(() => {
+      window.scrollTo(0, y);
+      presentationReturnScrollRef.current = null;
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [activeSection]);
 
   useEffect(() => {
@@ -976,7 +998,7 @@ export default function App() {
             <AboutSection />
             <section>
               <div className="flex items-baseline justify-between border-b border-border pb-3 mb-6">
-                <h2 className="font-garamond text-2xl font-normal text-foreground">
+                <h2 className="font-garamond text-2xl text-foreground">
                   News
                 </h2>
                 <button
@@ -996,10 +1018,10 @@ export default function App() {
               </div>
             </section>
             <section>
-              <h2 className="font-garamond text-2xl font-normal text-foreground mb-6 border-b border-border pb-3">
+              <h2 className="font-garamond text-2xl text-foreground mb-6 border-b border-border pb-3">
                 Publications
               </h2>
-              <PublicationsSection onPublicationClick={(pub) => {
+              <PublicationsSection showPapersHeading={false} onPublicationClick={(pub) => {
                 setSelectedPublication(pub);
                 handleSectionChange("publication-detail");
               }} />
@@ -1021,6 +1043,7 @@ export default function App() {
                 Talks and posters on DiSPA. Click a card to open the slides or poster.
               </p>
               <PresentationsSection onSelect={(pres) => {
+                presentationReturnScrollRef.current = window.scrollY;
                 setSelectedPresentation(pres);
                 handleSectionChange("presentation-detail");
               }} />

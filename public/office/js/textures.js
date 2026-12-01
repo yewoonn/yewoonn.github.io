@@ -399,7 +399,7 @@ export function newsCardTexture() {
         c.textAlign = 'right';
         c.fillText('2026', W - 32, 60);
         c.textAlign = 'left';
-        const items = [['NOV', 'ISCB-Asia 2026', 'Highlight Track oral'], ['AUG', 'Graduated', 'summa cum laude'], ['JUL', 'ISMB 2026 · oral', 'Washington, D.C.'], ['JUL', 'DiSPA published', 'Bioinformatics']];
+        const items = [['NOV', 'ISCB-Asia 2026', 'Oral presentation'], ['AUG', 'Graduated', 'summa cum laude'], ['JUL', 'ISMB 2026 · oral', 'Washington, D.C.'], ['JUL', 'DiSPA published', 'Bioinformatics']];
         items.forEach(([m, t, sub], i) => {
             const y = 150 + i * 118;
             c.fillStyle = TERRA;
