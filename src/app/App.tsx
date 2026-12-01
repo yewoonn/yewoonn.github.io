@@ -56,10 +56,9 @@ function presentationPdfLabel(p: Presentation): string {
   return p.kind === "Poster" ? "Poster (PDF)" : "Slides (PDF)";
 }
 
-function awardBadgeClass(award: string): string {
-  return "bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400";
-}
+const awardBadgeClass = "bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400";
 const selectionBadgeClass = "bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-400";
+const smallLinkButtonClass = "px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded";
 
 const PUBLICATIONS = [
   {
@@ -297,15 +296,16 @@ function AboutSection() {
   );
 }
 
+const PUBLICATION_GROUPS = [
+  { title: "Publications", type: "paper" },
+  { title: "Patents", type: "patent" },
+  { title: "Software Registration", type: "software" },
+] as const;
+
 function PublicationsSection({ onPublicationClick }: { onPublicationClick?: (pub: typeof PUBLICATIONS[0]) => void }) {
-  const groups = [
-    { title: "Publications", type: "paper" },
-    { title: "Patents", type: "patent" },
-    { title: "Software Registration", type: "software" },
-  ];
   return (
     <div className="space-y-10">
-      {groups.map((group) => {
+      {PUBLICATION_GROUPS.map((group) => {
         const items = PUBLICATIONS.filter((pub) => pub.type === group.type);
         return (
           <section key={group.type}>
@@ -345,17 +345,17 @@ function PublicationsSection({ onPublicationClick }: { onPublicationClick?: (pub
                     <p className="mt-1 text-xs font-mono text-muted-foreground italic">{pub.venue}</p>
                     <div className="flex items-center gap-2 mt-3">
                       {pub.type === "paper" && pub.doi && (
-                        <a href={pub.doi} target="_blank" rel="noreferrer" className="px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded">
+                        <a href={pub.doi} target="_blank" rel="noreferrer" className={smallLinkButtonClass}>
                           Paper
                         </a>
                       )}
                       {"link" in pub && pub.link && (
-                        <a href={pub.link} target="_blank" rel="noreferrer" className="px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded">
+                        <a href={pub.link} target="_blank" rel="noreferrer" className={smallLinkButtonClass}>
                           Paper
                         </a>
                       )}
                       {"pdf" in pub && pub.pdf && (
-                        <a href={pub.pdf} target="_blank" rel="noreferrer" className="px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded">
+                        <a href={pub.pdf} target="_blank" rel="noreferrer" className={smallLinkButtonClass}>
                           PDF
                         </a>
                       )}
@@ -410,7 +410,7 @@ function PresentationsSection({ onSelect }: { onSelect: (p: Presentation) => voi
               <span className="font-mono text-xs text-muted-foreground">{pres.date}</span>
               {pres.selection && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${selectionBadgeClass}`}>{pres.selection}</span>}
               {pres.award && (
-                <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${awardBadgeClass(pres.award)}`}>
+                <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${awardBadgeClass}`}>
                   {pres.award}
                 </span>
               )}
@@ -449,7 +449,7 @@ function PresentationDetailSection({ presentation, onBack }: { presentation: Pre
           <h1 className="font-garamond text-3xl md:text-4xl text-foreground leading-tight">{p.venue}</h1>
           {p.selection && <span className={`px-2 py-0.5 text-xs font-sans rounded whitespace-nowrap ${selectionBadgeClass}`}>{p.selection}</span>}
           {p.award && (
-            <span className={`px-2 py-0.5 text-xs font-sans rounded whitespace-nowrap ${awardBadgeClass(p.award)}`}>{p.award}</span>
+            <span className={`px-2 py-0.5 text-xs font-sans rounded whitespace-nowrap ${awardBadgeClass}`}>{p.award}</span>
           )}
         </div>
         {p.fullName && <p className="text-base font-sans text-muted-foreground">{p.fullName}</p>}
@@ -750,7 +750,7 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
           </>
         ) : !isDREAM ? (
           <>
-            <h2 className="font-garamond text-2xl text-foreground mb-4">Abstract</h2>
+            <h2 className="font-garamond text-2xl text-foreground mb-4">Research Summary</h2>
             <p className="text-base font-sans text-foreground leading-relaxed mb-6">
               DiSPA models bidirectional interactions between drug substructures and pathway-level gene expression from cancer cell lines using differential cross-attention. On the GDSC benchmark, it improves prediction in the disjoint setting with unseen drugs and cell lines and performs strongly in random and drug-blind splits. Attention analyses show more selective pathway–substructure patterns and prioritize predefined target-related pathways, but do not establish biological mechanisms. External CTRP and cross-dataset results are promising and need further validation. The model was also applied without retraining to spatial and single-cell transcriptomic data; those drug response predictions are exploratory and lack ground-truth validation.
             </p>
@@ -775,7 +775,7 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
                     <span className="text-sm font-sans text-foreground">{presentationLine(pres)}</span>
                     {pres.selection && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${selectionBadgeClass}`}>{pres.selection}</span>}
                     {pres.award && (
-                      <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${awardBadgeClass(pres.award)}`}>
+                      <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${awardBadgeClass}`}>
                         {pres.award}
                       </span>
                     )}
@@ -804,14 +804,9 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
                 <a href="/presentations/kcc2025-paper.pdf" target="_blank" rel="noreferrer" className="px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded">Paper (PDF)</a>
               </>
             ) : !isDREAM && (
-              <>
-                <a href="https://doi.org/10.1093/bioinformatics/btag272" target="_blank" rel="noreferrer" className="px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded">
-                  Paper (DOI)
-                </a>
-                <a href="https://arxiv.org/abs/2601.14346" target="_blank" rel="noreferrer" className="px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded">
-                  Preprint
-                </a>
-              </>
+              <a href="https://doi.org/10.1093/bioinformatics/btag272" target="_blank" rel="noreferrer" className="px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded">
+                Paper (DOI)
+              </a>
             )}
             {!isKCC && <a href={isDREAM ? "https://github.com/yewoonn/2024-DREAM-challenge" : "https://github.com/sslim-aidrug/DiSPA"} className="px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded">
               GitHub
