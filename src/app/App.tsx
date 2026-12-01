@@ -878,8 +878,12 @@ export default function App() {
     nav.scrollTo({ left, behavior: "smooth" });
   }, [activeSection]);
 
-  // Returning from a talk detail should show the same part of the presentations list.
+  // Open a talk at the top, then restore the previous list position on return.
   useLayoutEffect(() => {
+    if (activeSection === "presentation-detail") {
+      window.scrollTo(0, 0);
+      return;
+    }
     if (activeSection !== "publications" || presentationReturnScrollRef.current === null) return;
     const y = presentationReturnScrollRef.current;
     const frame = window.requestAnimationFrame(() => {
