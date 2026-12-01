@@ -74,6 +74,8 @@ const PUBLICATIONS = [
         date: "Nov 18, 2026", kind: "Oral", venue: "BIOINFO/GIW ISCB-Asia 2026", note: "~8% selection", location: "Seoul", award: null, selection: "Highlight Track",
         fullName: "BIOINFO 2026 / GIW / ISCB-Asia Joint Conference",
         url: "https://giw2026.ksbi.or.kr/",
+        pdf: "/presentations/giw2026-slides.pdf",
+        photo: { src: "/office/assets/img/voice/giw2026.jpg", caption: "Presenting DiSPA at BIOINFO/GIW ISCB-Asia 2026, Seoul" },
         about: "Joint meeting of the Korean Society for Bioinformatics (BIOINFO), the International Conference on Genome Informatics (GIW), and ISCB-Asia. DiSPA was selected for an oral presentation in the Highlight Track (~8% selection rate).",
       },
       {

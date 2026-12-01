@@ -8,6 +8,7 @@ export const EXPERIENCES = {
     ],
     years: [
         { year: '2026', photos: [
+            { src: 'assets/img/voice/giw2026.jpg', caption: 'Presenting DiSPA at BIOINFO/GIW ISCB-Asia 2026, Seoul' },
             { src: 'assets/img/voice/ismb.jpg', caption: 'ISMB 2026, Washington, D.C.: the first talk in English' },
             { src: 'assets/img/voice/kcc2026.jpg', caption: 'KCC 2026, Jeju: presenting DiSPA in the Top Conference Session' },
             { src: 'assets/img/voice/kogo2026.jpg', caption: 'KOGO 2026, Hongcheon: receiving the poster Excellence Award' },
