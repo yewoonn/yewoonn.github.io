@@ -35,6 +35,7 @@ type Presentation = {
   note?: string;        // e.g. "~8% selection"
   location: string;     // city
   award: string | null; // badge text, or null
+  selection?: string;   // conference track selection, distinct from an award
   pdf?: string;         // "/presentations/<file>.pdf" (slides or poster)
   // Fields below feed the presentation detail page.
   fullName?: string;    // conference full name
@@ -55,25 +56,24 @@ function presentationPdfLabel(p: Presentation): string {
   return p.kind === "Poster" ? "Poster (PDF)" : "Slides (PDF)";
 }
 
-// Badge color per award kind: Highlight-track selections are blue, everything else (awards) amber.
 function awardBadgeClass(award: string): string {
-  return award.includes("Highlight")
-    ? "bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-400"
-    : "bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400";
+  return "bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-400";
 }
+const selectionBadgeClass = "bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-400";
 
 const PUBLICATIONS = [
   {
     type: "paper",
     year: "2026",
-    authors: "Han Y., Kim S., Jeong E., Lee S., Yun S., Lim S.",
+    authors: "Yewon Han, Sunghyun Kim, Eunyi Jeong, Sungkyung Lee, Seokwoo Yun, Sangsoo Lim*",
     title: "DiSPA: Differential Substructure-Pathway Attention for Drug Response Prediction",
-    venue: "Bioinformatics, Vol. 42, Issue Supplement_1, July 2026, btag272 (ISMB 2026 Proceedings)",
+    venue: "Bioinformatics, 42(Suppl. 1), btag272, 2026",
     doi: "https://doi.org/10.1093/bioinformatics/btag272",
     presentations: [
       {
-        date: "Nov 18, 2026", kind: "Oral", venue: "BIOINFO/GIW ISCB-Asia 2026", note: "~8% selection", location: "Seoul", award: "⭐ Highlight Track",
+        date: "Nov 18, 2026", kind: "Oral", venue: "BIOINFO/GIW ISCB-Asia 2026", note: "~8% selection", location: "Seoul", award: null, selection: "Highlight Track",
         fullName: "BIOINFO 2026 / GIW / ISCB-Asia Joint Conference",
+        url: "https://giw2026.ksbi.or.kr/",
         about: "Joint meeting of the Korean Society for Bioinformatics (BIOINFO), the International Conference on Genome Informatics (GIW), and ISCB-Asia. DiSPA was selected for an oral presentation in the Highlight Track (~8% selection rate).",
       },
       {
@@ -119,9 +119,9 @@ const PUBLICATIONS = [
   {
     type: "paper",
     year: "2025",
-    authors: "Han Y.†, Lee S.†, Lee S., Lim S.",
+    authors: "Yewon Han†, Seoeun Lee†, Sungkyung Lee, Sangsoo Lim*",
     title: "A Pathway-Aware Bidirectional Cross Attention Framework for Drug Response Prediction",
-    venue: "Proceedings of the Korea Computer Congress (KCC), pp. 2347–2349, 2025 · † Equal contribution",
+    venue: "KCC, pp. 2347–2349, 2025",
     pdf: "/presentations/kcc2025-paper.pdf",
     link: "https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12318842",
   },
@@ -130,14 +130,24 @@ const PUBLICATIONS = [
     year: "2025",
     authors: "Han Y., Lim S., Lee M., Lee Y.",
     title: "System and Method for Predicting Olfactory Characteristics of Odor Mixture Data",
-    venue: "Korean Patent Application (pending) No. 10-2025-0003146",
+    venue: "Korean Patent Application No. 10-2025-0003146 (2025)",
   },
   {
     type: "patent",
     year: "2025",
     authors: "Han Y., Ahn S., Kim J., Joo H., Kim J., Kim M., Lee G.",
     title: "Screen Reader-based Kiosk to Improve Accessibility for the Visually Impaired",
-    venue: "Korean Patent Application (pending) No. 10-2025-0028145",
+    venue: "Korean Patent Application No. 10-2025-0028145 (2025)",
+  },
+  {
+    type: "software", year: "2025", authors: "",
+    title: "A Drug Response Prediction Framework Using Bidirectional Cross-Attention Based on Biological Pathways",
+    venue: "Korea Copyright Commission, No. C-2025-040208 (2025)",
+  },
+  {
+    type: "software", year: "2024", authors: "",
+    title: "Deep Learning Model for Similarity Prediction of Graph-based Mixtures",
+    venue: "Korea Copyright Commission, No. C-2024-042597 (2024)",
   },
 ];
 
@@ -146,9 +156,23 @@ type NewsItem = { date: string; text: string; link?: { label: string; href: stri
 
 const NEWS: NewsItem[] = [
   {
+    date: "Nov 18, 2026",
+    text: "💬 Presented DiSPA at BIOINFO/GIW ISCB-Asia 2026 (Highlight Track oral presentation, ~8% selection rate).",
+    link: { label: "BIOINFO/GIW ISCB-Asia 2026", href: "https://giw2026.ksbi.or.kr/" },
+  },
+  {
+    date: "Aug 2026",
+    text: "🎓 Graduated summa cum laude from Dongguk University.",
+  },
+  {
     date: "Jul 15, 2026",
     text: "💬 Presented DiSPA at ISMB 2026 as an oral presentation in Washington, D.C., USA.",
     link: { label: "ISMB 2026", href: "https://www.iscb.org/ismb2026/home" },
+  },
+  {
+    date: "Jul 07, 2026",
+    text: "📄 Our paper DiSPA was published in Bioinformatics.",
+    link: { label: "DiSPA", href: "https://doi.org/10.1093/bioinformatics/btag272" },
   },
   {
     date: "Jul 2026",
@@ -167,12 +191,12 @@ const NEWS: NewsItem[] = [
   },
   {
     date: "Feb 06, 2026",
-    text: "💬 Presented our research at KOGO 2026 as a poster presentation in Hongcheon, Korea.",
+    text: "🎉 Received the Excellence Award for Poster Presentation at KOGO 2026 in Hongcheon, Korea.",
     link: { label: "KOGO 2026", href: "https://www.kogo.or.kr/html/" },
   },
   {
     date: "Jul 04, 2025",
-    text: "💬 Presented our research at KCC 2025 as a poster presentation in Jeju, Korea.",
+    text: "🎉 Received the Excellence Award (Undergraduate Division) at KCC 2025 in Jeju, Korea.",
     link: { label: "KCC 2025", href: "https://www.kiise.or.kr/conference/kcc/2025/" },
   },
   {
@@ -181,7 +205,7 @@ const NEWS: NewsItem[] = [
     link: { label: "RECOMB 2025", href: "https://recomb.org/recomb2025/" },
   },
   {
-    date: "Feb 01, 2024",
+    date: "Mar 2024",
     text: "🚀 Began my research journey at PRISM Lab, Dongguk University.",
   },
 ];
@@ -223,12 +247,12 @@ function AboutSection() {
               B.S. in Computer Science and Engineering
             </p>
             <p className="mt-1 text-sm text-muted-foreground font-sans tracking-wide">
-              Representation Learning · Generalization | Biomedical AI
+              Representation Learning · Generalization under Distribution Shift · Biomedical AI
             </p>
             <div className="flex flex-wrap gap-2 mt-3">
               {[
                 { label: "Email", href: "mailto:yewoonn02@gmail.com" },
-                { label: "GitHub", href: "http://github.com/yewoonn" },
+                { label: "GitHub", href: "https://github.com/yewoonn" },
                 { label: "LinkedIn", href: "https://www.linkedin.com/in/han-yewon" },
                 { label: "CV (PDF)", href: "https://drive.google.com/file/d/1ta6kIAYb7hwDXzKqQ4mfRqlANlNm2J5w/view?usp=sharing" },
               ].map((link) => (
@@ -244,11 +268,11 @@ function AboutSection() {
           </div>
 
           <p className="text-base leading-relaxed font-sans text-foreground">
-            I am a Computer Science and Engineering graduate from Dongguk University, seeking MS/PhD and research opportunities in machine learning, biomedical AI, and computational biology. My research interests include representation learning, generalization, and model interpretability.
+            I am a Computer Science and Engineering graduate from Dongguk University. My research interests include representation learning, generalization under distribution shift, and biomedical AI. I am particularly interested in how biological knowledge can guide the learning of transferable representations across diverse biological contexts.
           </p>
 
           <p className="text-base leading-relaxed font-sans text-foreground">
-            During my undergraduate research at the PRISM Lab, I led the development of DiSPA, a drug response prediction model that integrates drug substructures with pathway-level gene expression. This first-author work was published in Bioinformatics and presented at the ISMB 2026 Proceedings Track. Through model development, attention analysis, and exploratory applications to single-cell and spatial transcriptomic data, I became interested in how biological information should be represented to help models generalize across tissues, cell types, and experimental conditions.
+            During my undergraduate research at the PRISM Lab, I led the development of DiSPA, a drug response prediction model that integrates drug substructures with pathway-level gene expression through differential cross-attention. This first-author work was published in Bioinformatics and presented at ISMB 2026 (Proceedings Track) and BIOINFO/GIW ISCB-Asia 2026 (Highlight Track). Through model development, attention analysis, and exploratory applications to single-cell and spatial transcriptomic data, I became interested in how biological information should be represented to support generalization.
           </p>
         </div>
 
@@ -264,10 +288,7 @@ function AboutSection() {
       </div>
 
       <p className="text-base leading-relaxed font-sans text-foreground">
-        Through future research, I hope to develop reliable and biologically meaningful machine learning methods that support personalized treatment. I would be glad to connect with researchers, students, and mentors who share these interests.{" "}
-        <a href="mailto:yewoonn02@gmail.com" className="text-primary hover:underline underline-offset-2">
-          Get in touch.
-        </a>
+        Through future research, I hope to develop biologically informed machine learning methods that support precision medicine. I would be glad to connect with researchers, students, and mentors who share these interests.
       </p>
 
     </div>
@@ -275,86 +296,75 @@ function AboutSection() {
 }
 
 function PublicationsSection({ onPublicationClick }: { onPublicationClick?: (pub: typeof PUBLICATIONS[0]) => void }) {
+  const groups = [
+    { title: "Publications", type: "paper" },
+    { title: "Patents", type: "patent" },
+    { title: "Software Registration", type: "software" },
+  ];
   return (
-    <div className="space-y-8">
-      <div className="space-y-6">
-        {PUBLICATIONS.map((pub, i) => (
-          <div key={i} className={`grid grid-cols-[3rem_1fr] gap-4 ${i > 0 ? 'border-t border-border pt-5' : 'pb-5'}`}>
-            <span className="font-mono text-xs text-muted-foreground pt-0.5">{pub.year}</span>
-            <div>
-              <div className="flex items-center gap-2 mb-1">
-                <p className="text-sm font-sans text-muted-foreground">
-                  {pub.authors.split(', ').map((author, idx, arr) => (
-                    <span key={idx}>
-                      {author.startsWith("Han Y.") ? (
-                        <span className="font-bold underline underline-offset-2">{author}</span>
-                      ) : author}
-                      {idx < arr.length - 1 ? ', ' : ''}
-                    </span>
-                  ))}
-                </p>
-                {pub.type === "patent" && (
-                  <span className="px-1.5 py-0.5 bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-400 text-xs font-sans rounded">
-                    PATENT
-                  </span>
-                )}
-              </div>
-              {(pub.title.startsWith("DiSPA") || pub.type === "patent") && onPublicationClick ? (
-                <button
-                  onClick={() => onPublicationClick(pub)}
-                  className="font-garamond text-lg text-foreground hover:text-primary transition-colors leading-snug text-left"
-                >
-                  {pub.title}
-                </button>
-              ) : (
-                <span className="font-garamond text-lg text-foreground leading-snug">
-                  {pub.title}
-                </span>
-              )}
-              <p className="mt-1 text-xs font-mono text-muted-foreground italic">{pub.venue}</p>
-              <div className="flex items-center gap-2 mt-3">
-                {pub.type === "paper" && pub.doi && (
-                  <>
-                    <a
-                      href={pub.doi}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded"
-                    >
-                      DOI
-                    </a>
-                    <button
-                      className="px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded"
-                    >
-                      BIB
-                    </button>
-                  </>
-                )}
-                {"link" in pub && pub.link && (
-                  <a
-                    href={pub.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded"
-                  >
-                    LINK
-                  </a>
-                )}
-                {"pdf" in pub && pub.pdf && (
-                  <a
-                    href={pub.pdf}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded"
-                  >
-                    PDF
-                  </a>
-                )}
-              </div>
+    <div className="space-y-10">
+      {groups.map((group) => {
+        const items = PUBLICATIONS.filter((pub) => pub.type === group.type);
+        return (
+          <section key={group.type}>
+            <h2 className="font-garamond text-2xl text-foreground border-b border-border pb-2 mb-4">{group.title} ({items.length})</h2>
+            <div className="space-y-0">
+              {items.map((pub, i) => (
+                <div key={i} className={`grid grid-cols-[3rem_minmax(0,1fr)] gap-4 ${i > 0 ? 'border-t border-border pt-5' : 'pb-5'}`}>
+                  <span className="font-mono text-xs text-muted-foreground pt-0.5">{pub.year}</span>
+                  <div className="min-w-0">
+                    {pub.authors && <div className="flex items-center gap-2 mb-1">
+                      <p className="text-sm font-sans text-muted-foreground">
+                        {pub.authors.split(', ').map((author, idx, arr) => (
+                          <span key={idx}>
+                            {author.startsWith("Yewon Han") || author.startsWith("Han Y.") ? (
+                              <span className="font-bold underline underline-offset-2">{author}</span>
+                            ) : author}
+                            {idx < arr.length - 1 ? ', ' : ''}
+                          </span>
+                        ))}
+                      </p>
+                    </div>}
+                    {pub.type === "paper" && <p className="text-xs font-sans text-muted-foreground mb-1">
+                      {pub.title.startsWith("DiSPA") ? "* Corresponding author" : "† Equal contribution (co-first authors) · * Corresponding author"}
+                    </p>}
+                    {pub.type !== "software" && onPublicationClick ? (
+                      <button
+                        onClick={() => onPublicationClick(pub)}
+                        className="font-garamond text-lg text-foreground hover:text-primary transition-colors leading-snug text-left"
+                      >
+                        {pub.title}
+                      </button>
+                    ) : (
+                      <span className="font-garamond text-lg text-foreground leading-snug">
+                        {pub.title}
+                      </span>
+                    )}
+                    <p className="mt-1 text-xs font-mono text-muted-foreground italic">{pub.venue}</p>
+                    <div className="flex items-center gap-2 mt-3">
+                      {pub.type === "paper" && pub.doi && (
+                        <a href={pub.doi} target="_blank" rel="noreferrer" className="px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded">
+                          Paper
+                        </a>
+                      )}
+                      {"link" in pub && pub.link && (
+                        <a href={pub.link} target="_blank" rel="noreferrer" className="px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded">
+                          Paper
+                        </a>
+                      )}
+                      {"pdf" in pub && pub.pdf && (
+                        <a href={pub.pdf} target="_blank" rel="noreferrer" className="px-2 py-1 text-xs font-mono border border-border hover:bg-accent hover:text-white transition-colors rounded">
+                          PDF
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
-          </div>
-        ))}
-      </div>
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -396,6 +406,7 @@ function PresentationsSection({ onSelect }: { onSelect: (p: Presentation) => voi
             )}
             <div className="flex items-start justify-between gap-2 mb-2">
               <span className="font-mono text-xs text-muted-foreground">{pres.date}</span>
+              {pres.selection && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${selectionBadgeClass}`}>{pres.selection}</span>}
               {pres.award && (
                 <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${awardBadgeClass(pres.award)}`}>
                   {pres.award}
@@ -434,6 +445,7 @@ function PresentationDetailSection({ presentation, onBack }: { presentation: Pre
       <div className="mb-8">
         <div className="flex items-center gap-3 flex-wrap mb-3">
           <h1 className="font-garamond text-3xl md:text-4xl text-foreground leading-tight">{p.venue}</h1>
+          {p.selection && <span className={`px-2 py-0.5 text-xs font-sans rounded whitespace-nowrap ${selectionBadgeClass}`}>{p.selection}</span>}
           {p.award && (
             <span className={`px-2 py-0.5 text-xs font-sans rounded whitespace-nowrap ${awardBadgeClass(p.award)}`}>{p.award}</span>
           )}
@@ -531,7 +543,7 @@ function VitaeSection() {
     {
       heading: "Research Interests",
       items: [
-        { period: "", title: "Representation Learning · Generalization · Biomedical AI", detail: "" },
+        { period: "", title: "Representation Learning · Generalization under Distribution Shift · Biomedical AI", detail: "" },
       ],
     },
     {
@@ -545,19 +557,21 @@ function VitaeSection() {
       items: [
         {
           period: "Mar 2024–Present",
-          title: "Undergraduate Research Assistant, PRISM Lab",
+          title: "Research Assistant, PRISM Lab",
           detail: "Precision Research in Smart Medicine (PRISM) Lab, Dongguk University, Seoul, Korea · Advisor: Dr. Sangsoo Lim",
           projects: [
             {
               title: "DiSPA: Differential Substructure-Pathway Attention for Drug Response Prediction",
               bullets: [
-                "Developed an interpretable deep learning framework; proposed and implemented pathway-level tokenization of 1,692 genes into 94 KEGG pathway representations, reducing GPU memory usage by 91.3% and test RMSE by 11.9%.",
-                "Modeled context-dependent drug substructure–pathway interactions using dual-view differential cross-attention, achieving the lowest RMSE across all four evaluation settings, including a 3.09% reduction over the strongest baseline on the disjoint-set split.",
-                "Analyzed substructure–pathway attention for context-dependent drug responses; applied DiSPA without retraining to single-cell and spatial transcriptomic data to explore predicted drug response variations across cell types and tissue regions.",
+                "Designed and developed DiSPA, integrating cell line gene expression and drug molecular structures through dual-view differential cross-attention.",
+                "Developed pathway-level representations from 1,692 genes across 94 KEGG pathways, reducing GPU memory usage by 91.3% and test RMSE by 11.9% compared with the gene-level representation.",
+                "Evaluated generalization across four data splitting settings, achieving a 3.09% lower RMSE than the strongest baseline in the disjoint setting with unseen cell lines and drugs.",
+                "Analyzed and visualized attention weights to explore biological patterns and assess prediction plausibility.",
+                "Applied DiSPA without retraining to single-cell and spatial transcriptomic data to explore predicted drug response variations across cell types and tissue regions.",
               ],
             },
             {
-              title: "GNN-Based Atomic Energy and Force Prediction (2024 Samsung AI Challenge)",
+              title: "GNN-Based Machine Learning Force Fields (2024 Samsung AI Challenge)",
               bullets: [
                 "Incorporated edge-variant graph filters into a GNN-based machine learning force field model for capturing atom-to-atom interactions; achieved a top 10% ranking among 100+ teams.",
               ],
@@ -565,7 +579,7 @@ function VitaeSection() {
             {
               title: "Odor Similarity Prediction Model for Molecular Mixtures (2024 DREAM Challenge)",
               bullets: [
-                "Constructed olfactory receptor graphs using M2OR and STRING data with ProtBert node embeddings; integrated receptor representations into a compound-based odor similarity prediction model.",
+                "Constructed olfactory receptor graphs using M2OR and STRING data with ProtBERT node embeddings; integrated receptor representations into a compound-based odor similarity prediction model.",
               ],
             },
           ],
@@ -592,8 +606,8 @@ function VitaeSection() {
           subheading: "Academic Scholarship",
           items: [
             { period: "2022–2026", title: "Dean's List", detail: "Dongguk University, Korea" },
-            { period: "2024–2026", title: "Merit-Based Scholarship", detail: "Dongguk University, Korea" },
-            { period: "2026", title: "IoT-COSS Micro Degree Academic Excellence Scholarship", detail: "Dongguk University, Korea" },
+            { period: "2024–2025", title: "Merit-Based Scholarship", detail: "Dongguk University, Korea" },
+            { period: "2025", title: "IoT-COSS Micro Degree Academic Excellence Scholarship", detail: "Dongguk University, Korea" },
           ],
         },
       ],
@@ -602,22 +616,23 @@ function VitaeSection() {
       heading: "Fellowships & Grants",
       items: [
         { period: "2026", title: "ISCB Fellowship", detail: "International Society for Computational Biology (ISCB)" },
-        { period: "2025", title: "Creative Independent Research Support Program", detail: "Dongguk University, Korea · Project Title: PathDCA: Pathway-Level Differential Cross Attention for Enhanced Drug Response Prediction" },
+        { period: "2025", title: "Creative Independent Research Support Program", detail: "Project Lead · Dongguk University, Korea · PathDCA: Pathway-Level Differential Cross Attention for Enhanced Drug Response Prediction" },
       ],
     },
     {
       heading: "Patents & Software Registration",
       items: [
         { period: "2025", title: "Software Registration No. C-2025-040208", detail: "A Drug Response Prediction Framework Using Bidirectional Cross-Attention Based on Biological Pathways, Korea Copyright Commission" },
-        { period: "2025", title: "Korean Patent Application (pending) No. 10-2025-0003146", detail: "System and Method for Predicting Olfactory Characteristics of Odor Mixture Data" },
-        { period: "2025", title: "Korean Patent Application (pending) No. 10-2025-0028145", detail: "Screen Reader-based Kiosk to Improve Accessibility for the Visually Impaired" },
+        { period: "2024", title: "Software Registration No. C-2024-042597", detail: "Deep Learning Model for Similarity Prediction of Graph-based Mixtures, Korea Copyright Commission" },
+        { period: "2025", title: "Korean Patent Application No. 10-2025-0003146", detail: "System and Method for Predicting Olfactory Characteristics of Odor Mixture Data" },
+        { period: "2025", title: "Korean Patent Application No. 10-2025-0028145", detail: "Screen Reader-based Kiosk to Improve Accessibility for the Visually Impaired" },
       ],
     },
     {
       heading: "Leadership & Outreach",
       items: [
-        { period: "2024–2026", title: "President & Mentor, HI-SW Volunteer Corps (IT Mentoring Club)", detail: "Led a 60+ member club; standardized teaching materials and established a shared repository, increasing the proportion of editable materials from 28% to 88%. Delivered IT mentoring across three schools, including 1.5 years of special education instruction and data analysis classes for high school seniors; received the Best Mentor Award." },
-        { period: "2025–2026", title: "Executive Member, PTSTAR (Intercollegiate Presentation Club)", detail: "Co-presented to 100+ attendees at an interclub competition (Excellence Award); developed an interactive peer-feedback website integrated into the club's curriculum and delivered a one-hour workshop on presentation development and slide design." },
+        { period: "2024–2026", title: "President & Mentor, HI-SW Volunteer Corps (IT Mentoring Club)", detail: "Led a 60+ member club and standardized shared teaching materials, increasing editable materials from 28% to 88%. Led tailored IT lessons for special education and high school students; received the Best Mentor Award and SW Specialized Activity Scholarship. Coordinated mentor teams and teaching schedules with Rehabilitation International Korea." },
+        { period: "2025–2026", title: "Executive Member, PTSTAR (Intercollegiate Presentation Club)", detail: "Delivered a presentation workshop and coached competition teams; developed an interactive peer-feedback website. Earned an Excellence Award (3rd out of 27 teams) before an audience of 100+." },
       ],
     },
     {
@@ -687,6 +702,7 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
   
   const isDREAM = publication.title.includes("Olfactory");
   const isVOISK = publication.title.includes("Screen Reader");
+  const isKCC = publication.title.startsWith("A Pathway-Aware");
   const overviewImage = isDREAM ? dreamOverview : overviewPDF;
   
   return (
@@ -696,11 +712,14 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
           {publication.title}
         </h1>
         <p className="text-base font-sans text-muted-foreground mb-2">{publication.authors}</p>
+        {publication.type === "paper" && <p className="text-xs font-sans text-muted-foreground mb-2">
+          {isKCC && "† Equal contribution (co-first authors) · "}* Corresponding author
+        </p>}
         <p className="text-sm font-mono text-muted-foreground italic">{publication.venue}</p>
       </div>
       
       <div className="prose prose-neutral dark:prose-invert max-w-none">
-        {!isVOISK && (
+        {!isVOISK && !isKCC && (
           <div className="mb-8">
             <h2 className="font-garamond text-2xl text-foreground mb-4">Overview</h2>
             <div className="w-full border border-border rounded-lg overflow-hidden">
@@ -720,12 +739,18 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
               This patent application is an NFC-based mobile ordering and kiosk-linked system designed to make ordering more accessible for visually impaired users. By scanning an NFC tag placed on a table or near a kiosk, users can access a simplified mobile menu interface that is compatible with built-in accessibility tools such as VoiceOver and TalkBack. The system provides text-based menu structures and voice-guided navigation, allowing users to browse menus, select items, and complete orders without relying on visually complex graphical interfaces.
             </p>
           </>
+        ) : isKCC ? (
+          <>
+            <h2 className="font-garamond text-2xl text-foreground mb-4">Summary</h2>
+            <p className="text-base font-sans text-foreground leading-relaxed mb-6">
+              This KCC 2025 paper presents a framework for predicting drug response by modeling bidirectional interactions between drug substructures and pathway-based gene expression. The evaluation uses GDSC data, and attention analysis explores differences across drugs, cell lines, and pathways. This is the earlier conference paper associated with the DiSPA research.
+            </p>
+          </>
         ) : !isDREAM ? (
           <>
             <h2 className="font-garamond text-2xl text-foreground mb-4">Abstract</h2>
             <p className="text-base font-sans text-foreground leading-relaxed mb-6">
-              Motivation: Accurate prediction of drug response in precision medicine requires models that capture how specific chemical substructures interact with cellular pathway states. However, most existing deep learning approaches treat chemical and transcriptomic modalities independently or combine them only at late stages, limiting their ability to model fine-grained, context-dependent mechanisms of drug action. In addition, standard attention mechanisms are often sensitive to noise and sparsity in high-dimensional biological networks, hindering both generalization and interpretability.
-    Results: We present DiSPA (Differential Substructure-Pathway Attention), a representation learning framework that explicitly disentangles structure-driven and context-driven mechanisms of drug response through bidirectional conditioning between chemical substructures and pathway-level gene expression. DiSPA introduces a differential cross-attention module that suppresses spurious pathway–substructure associations while amplifying contextually relevant interactions. Across multiple evaluation settings on the GDSC benchmark, DiSPA achieves state-of-the-art performance, with particularly strong improvements in the disjoint-set setting (RMSE = 2.453), which assesses generalization to unseen drug-cell combinations. Beyond predictive accuracy, DiSPA yields mechanistically informative representations: learned attention patterns recover known pharmacophores, distinguish structure-driven from context-dependent compounds, and exhibit coherent organization across biological pathways. Furthermore, we demonstrate that DiSPA trained solely on bulk RNA-seq data enables zero-shot transfer to spatial transcriptomics, revealing region-specific drug sensitivity patterns without retraining. Together, these results establish DiSPA as a robust and interpretable framework for integrative pharmacogenomic modeling, enabling principled analysis of drug response mechanisms beyond post hoc interpretation.
+              DiSPA models bidirectional interactions between drug substructures and pathway-level gene expression from cancer cell lines using differential cross-attention. On the GDSC benchmark, it improves prediction in the disjoint setting with unseen drugs and cell lines and performs strongly in random and drug-blind splits. Attention analyses show more selective pathway–substructure patterns and prioritize predefined target-related pathways, but do not establish biological mechanisms. External CTRP and cross-dataset results are promising and need further validation. The model was also applied without retraining to spatial and single-cell transcriptomic data; those drug response predictions are exploratory and lack ground-truth validation.
             </p>
           </>
         ) : (
@@ -746,6 +771,7 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
                   <span className="font-mono text-xs text-muted-foreground pt-0.5">{pres.date}</span>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-sm font-sans text-foreground">{presentationLine(pres)}</span>
+                    {pres.selection && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${selectionBadgeClass}`}>{pres.selection}</span>}
                     {pres.award && (
                       <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${awardBadgeClass(pres.award)}`}>
                         {pres.award}
@@ -770,7 +796,12 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
 
         {!isVOISK && (
           <div className="flex gap-4 mt-8">
-            {!isDREAM && (
+            {isKCC ? (
+              <>
+                <a href="https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12318842" target="_blank" rel="noreferrer" className="px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded">Paper (DBpia)</a>
+                <a href="/presentations/kcc2025-paper.pdf" target="_blank" rel="noreferrer" className="px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded">Paper (PDF)</a>
+              </>
+            ) : !isDREAM && (
               <>
                 <a href="https://doi.org/10.1093/bioinformatics/btag272" target="_blank" rel="noreferrer" className="px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded">
                   Paper (DOI)
@@ -780,9 +811,9 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
                 </a>
               </>
             )}
-            <a href={isDREAM ? "https://github.com/yewoonn/2024-DREAM-challenge" : "https://github.com/yewoonn/DiSPA"} className="px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded">
+            {!isKCC && <a href={isDREAM ? "https://github.com/yewoonn/2024-DREAM-challenge" : "https://github.com/sslim-aidrug/DiSPA"} className="px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded">
               GitHub
-            </a>
+            </a>}
           </div>
         )}
       </div>
@@ -793,7 +824,7 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
 function ContactSection() {
   const links = [
     { label: "Email", value: "yewoonn02@gmail.com", href: "mailto:yewoonn02@gmail.com", desc: "Reach out anytime" },
-    { label: "GitHub", value: "github.com/yewoonn", href: "http://github.com/yewoonn", desc: "Code & projects" },
+    { label: "GitHub", value: "github.com/yewoonn", href: "https://github.com/yewoonn", desc: "Code & projects" },
     { label: "LinkedIn", value: "linkedin.com/in/han-yewon", href: "https://www.linkedin.com/in/han-yewon", desc: "Professional profile" },
     { label: "CV (PDF)", value: "Download CV", href: "https://drive.google.com/file/d/1ta6kIAYb7hwDXzKqQ4mfRqlANlNm2J5w/view?usp=sharing", desc: "Full curriculum vitae" },
   ];
