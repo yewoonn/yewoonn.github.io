@@ -70,7 +70,7 @@ const PUBLICATIONS = [
     doi: "https://doi.org/10.1093/bioinformatics/btag272",
     presentations: [
       {
-        date: "Nov 18, 2026", kind: "Oral", venue: "BIOINFO/GIW ISCB-Asia 2026", note: "~8% acceptance rate", location: "Seoul", award: null, selection: "Highlight",
+        date: "Nov 18, 2026", kind: "Oral", venue: "BIOINFO/GIW ISCB-Asia 2026", note: "~8% selection rate", location: "Seoul", award: null, selection: "Highlight",
         fullName: "BIOINFO 2026 / GIW / ISCB-Asia Joint Conference",
         url: "https://giw2026.ksbi.or.kr/",
         pdf: "/presentations/giw2026-slides.pdf",
