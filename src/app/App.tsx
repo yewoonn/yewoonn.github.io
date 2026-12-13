@@ -128,17 +128,18 @@ const PUBLICATIONS = [
   },
   {
     type: "patent",
-    year: "2025",
-    authors: "Lim S., Lee M., Lee Y., Han Y.",
-    title: "System and Method for Predicting Olfactory Characteristics of Odor Mixture Data",
-    venue: "Korean Patent Application No. 10-2025-0003146 (2025)",
+    year: "2026",
+    authors: "Han Y., Ahn S., Kim J., Joo H., Kim J., Kim M., Lee G.",
+    title: "Screen Reader-based Kiosk to Improve Accessibility for the Visually Impaired",
+    venue: "Korean Patent",
+    patentStatus: "Allowed",
   },
   {
     type: "patent",
     year: "2025",
-    authors: "Han Y., Ahn S., Kim J., Joo H., Kim J., Kim M., Lee G.",
-    title: "Screen Reader-based Kiosk to Improve Accessibility for the Visually Impaired",
-    venue: "Korean Patent Application No. 10-2025-0028145 (2025)",
+    authors: "Lim S., Lee M., Lee Y., Han Y.",
+    title: "System and Method for Predicting Olfactory Characteristics of Odor Mixture Data",
+    venue: "Korean Patent Application No. 10-2025-0003146 (2025)",
   },
   {
     type: "software", year: "2025", authors: "",
@@ -156,6 +157,10 @@ const PUBLICATIONS = [
 type NewsItem = { date: string; text: string; link?: { label: string; href: string } };
 
 const NEWS: NewsItem[] = [
+  {
+    date: "Dec 2026",
+    text: "🎉 Our screen reader-based kiosk patent was allowed in Korea!",
+  },
   {
     date: "Nov 2026",
     text: "💬 Gave an oral presentation of DiSPA at BIOINFO/GIW ISCB-Asia 2026 in Seoul, Korea.",
@@ -328,7 +333,7 @@ function PublicationsSection({ onPublicationClick, showPapersHeading = true }: {
                           </span>
                         ))}
                       </p>
-                      {pub.type === "patent" && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${patentBadgeClass}`}>Patent Application</span>}
+                      {pub.type === "patent" && !("patentStatus" in pub && pub.patentStatus === "Allowed") && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${patentBadgeClass}`}>Patent Application</span>}
                     </div>}
                     {pub.type === "paper" && <p className="text-xs font-sans text-muted-foreground mb-1">
                       {pub.title.startsWith("DiSPA") ? "* Corresponding author" : "† Equal contribution (co-first authors) · * Corresponding author"}
@@ -629,8 +634,8 @@ function VitaeSection() {
       items: [
         { period: "2025", title: "Software Registration No. C-2025-040208", detail: "A Drug Response Prediction Framework Using Bidirectional Cross-Attention Based on Biological Pathways, Korea Copyright Commission" },
         { period: "2024", title: "Software Registration No. C-2024-042597", detail: "Deep Learning Model for Similarity Prediction of Graph-based Mixtures, Korea Copyright Commission" },
+        { period: "2026", title: "Korean Patent", detail: "Screen Reader-based Kiosk to Improve Accessibility for the Visually Impaired" },
         { period: "2025", title: "Korean Patent Application No. 10-2025-0003146", detail: "System and Method for Predicting Olfactory Characteristics of Odor Mixture Data" },
-        { period: "2025", title: "Korean Patent Application No. 10-2025-0028145", detail: "Screen Reader-based Kiosk to Improve Accessibility for the Visually Impaired" },
       ],
     },
     {
@@ -718,7 +723,7 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
         </h1>
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <p className="text-base font-sans text-muted-foreground">{publication.type === "patent" && "Inventors: "}{publication.authors}</p>
-          {publication.type === "patent" && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${patentBadgeClass}`}>Patent Application</span>}
+          {publication.type === "patent" && !("patentStatus" in publication && publication.patentStatus === "Allowed") && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${patentBadgeClass}`}>Patent Application</span>}
         </div>
         {publication.type === "paper" && <p className="text-xs font-sans text-muted-foreground mb-2">
           {isKCC && "† Equal contribution (co-first authors) · "}* Corresponding author
@@ -744,7 +749,7 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
           <>
             <h2 className="font-garamond text-2xl text-foreground mb-4">Model Summary</h2>
             <p className="text-base font-sans text-foreground leading-relaxed mb-6">
-              This patent application is an NFC-based mobile ordering and kiosk-linked system designed to make ordering more accessible for visually impaired users. By scanning an NFC tag placed on a table or near a kiosk, users can access a simplified mobile menu interface that is compatible with built-in accessibility tools such as VoiceOver and TalkBack. The system provides text-based menu structures and voice-guided navigation, allowing users to browse menus, select items, and complete orders without relying on visually complex graphical interfaces.
+              This invention is an NFC-based mobile ordering and kiosk-linked system designed to make ordering more accessible for visually impaired users. By scanning an NFC tag placed on a table or near a kiosk, users can access a simplified mobile menu interface that is compatible with built-in accessibility tools such as VoiceOver and TalkBack. The system provides text-based menu structures and voice-guided navigation, allowing users to browse menus, select items, and complete orders without relying on visually complex graphical interfaces.
             </p>
           </>
         ) : isKCC ? (
