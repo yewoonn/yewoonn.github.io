@@ -131,8 +131,9 @@ const PUBLICATIONS = [
     year: "2026",
     authors: "Han Y., Ahn S., Kim J., Joo H., Kim J., Kim M., Lee G.",
     title: "Screen Reader-based Kiosk to Improve Accessibility for the Visually Impaired",
-    venue: "Korean Patent",
-    patentStatus: "Allowed",
+    venue: "Korean Patent Registration No. 10-3063637-0000 (Dec 10, 2026)",
+    patentStatus: "Registered",
+    doi: "https://doi.org/10.8080/1020250028145",
   },
   {
     type: "patent",
@@ -159,7 +160,7 @@ type NewsItem = { date: string; text: string; link?: { label: string; href: stri
 const NEWS: NewsItem[] = [
   {
     date: "Dec 2026",
-    text: "🎉 Our screen reader-based kiosk patent was allowed in Korea!",
+    text: "🎉 Our screen reader-based kiosk patent was registered in Korea!",
   },
   {
     date: "Nov 2026",
@@ -333,7 +334,7 @@ function PublicationsSection({ onPublicationClick, showPapersHeading = true }: {
                           </span>
                         ))}
                       </p>
-                      {pub.type === "patent" && !("patentStatus" in pub && pub.patentStatus === "Allowed") && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${patentBadgeClass}`}>Patent Application</span>}
+                      {pub.type === "patent" && !("patentStatus" in pub && pub.patentStatus === "Registered") && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${patentBadgeClass}`}>Patent Application</span>}
                     </div>}
                     {pub.type === "paper" && <p className="text-xs font-sans text-muted-foreground mb-1">
                       {pub.title.startsWith("DiSPA") ? "* Corresponding author" : "† Equal contribution (co-first authors) · * Corresponding author"}
@@ -355,6 +356,11 @@ function PublicationsSection({ onPublicationClick, showPapersHeading = true }: {
                       {pub.type === "paper" && pub.doi && (
                         <a href={pub.doi} target="_blank" rel="noreferrer" className={smallLinkButtonClass}>
                           Paper
+                        </a>
+                      )}
+                      {pub.type === "patent" && pub.doi && (
+                        <a href={pub.doi} target="_blank" rel="noreferrer" className={smallLinkButtonClass}>
+                          Patent (KIPRIS)
                         </a>
                       )}
                       {"link" in pub && pub.link && (
@@ -634,7 +640,7 @@ function VitaeSection() {
       items: [
         { period: "2025", title: "Software Registration No. C-2025-040208", detail: "A Drug Response Prediction Framework Using Bidirectional Cross-Attention Based on Biological Pathways, Korea Copyright Commission" },
         { period: "2024", title: "Software Registration No. C-2024-042597", detail: "Deep Learning Model for Similarity Prediction of Graph-based Mixtures, Korea Copyright Commission" },
-        { period: "2026", title: "Korean Patent", detail: "Screen Reader-based Kiosk to Improve Accessibility for the Visually Impaired" },
+        { period: "2026", title: "Korean Patent No. 10-3063637", detail: "Screen Reader-Based Kiosk System for Improving Accessibility for the Visually Impaired" },
         { period: "2025", title: "Korean Patent Application No. 10-2025-0003146", detail: "System and Method for Predicting Olfactory Characteristics of Odor Mixture Data" },
       ],
     },
@@ -723,7 +729,7 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
         </h1>
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <p className="text-base font-sans text-muted-foreground">{publication.type === "patent" && "Inventors: "}{publication.authors}</p>
-          {publication.type === "patent" && !("patentStatus" in publication && publication.patentStatus === "Allowed") && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${patentBadgeClass}`}>Patent Application</span>}
+          {publication.type === "patent" && !("patentStatus" in publication && publication.patentStatus === "Registered") && <span className={`px-1.5 py-0.5 text-xs font-sans rounded whitespace-nowrap ${patentBadgeClass}`}>Patent Application</span>}
         </div>
         {publication.type === "paper" && <p className="text-xs font-sans text-muted-foreground mb-2">
           {isKCC && "† Equal contribution (co-first authors) · "}* Corresponding author
@@ -807,6 +813,13 @@ function PublicationDetailSection({ publication }: { publication: typeof PUBLICA
           </div>
         )}
 
+        {isVOISK && publication.doi && (
+          <div className="mt-8">
+            <a href={publication.doi} target="_blank" rel="noreferrer" className="px-4 py-2 border border-border hover:bg-accent hover:text-white transition-colors text-sm font-sans rounded">
+              Patent (KIPRIS)
+            </a>
+          </div>
+        )}
         {!isVOISK && (
           <div className="flex gap-4 mt-8">
             {isKCC ? (
